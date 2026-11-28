@@ -11,3 +11,5 @@
 {"set": "evals\\kb_unseen_test_500.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 500, "rtf": 0.122, "vad": true, "wer": 29.59, "cer": 5.48, "cer_ci": [5.06, 5.89]}
 {"set": "evals\\kb_known_300.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 300, "rtf": 0.132, "vad": true, "wer": 26.97, "cer": 4.77, "cer_ci": [4.37, 5.23]}
 {"set": "evals\\mile_unseen_test_500.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 500, "rtf": 0.143, "vad": true, "wer": 27.08, "cer": 4.9, "cer_ci": [4.5, 5.33]}
+{"set": "evals\\mile_known_300.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 300, "rtf": 0.161, "vad": true, "wer": 20.13, "cer": 3.75, "cer_ci": [3.13, 4.48]}
+{"set": "evals\\fleurs_all_300.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 300, "rtf": 0.368, "vad": true, "wer": 35.42, "cer": 13.89, "cer_ci": [11.37, 17.01]}
