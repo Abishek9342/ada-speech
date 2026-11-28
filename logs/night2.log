@@ -83,3 +83,19 @@
         + FullyQualifiedErrorId : NativeCommandError
     Exported to models\ada-stt-base-clean4-ct2 (78 MB, int8).
     Try it:  ada-stt some_audio.wav --model models\ada-stt-base-clean4-ct2 --stats
+2026-11-28T21:26:08  [eval-ada-stt-base-clean4-ct2-cv_test_500] exit 0
+    Evaluating on 500 clips from evals\cv_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-clean4-ct2                  37.22    7.78     6.96-  8.65   0.11
+2026-11-28T21:33:49  [eval-ada-stt-base-clean4-ct2-kb_unseen_test_500] exit 0
+    Evaluating on 500 clips from evals\kb_unseen_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-clean4-ct2                  32.28    5.98     5.54-  6.38   0.12
+2026-11-28T21:38:03  [eval-ada-stt-base-clean4-ct2-kb_known_300] exit 0
+    Evaluating on 300 clips from evals\kb_known_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-clean4-ct2                  28.19    5.08     4.65-  5.53   0.13
+2026-11-28T21:50:00  [eval-ada-stt-base-clean4-ct2-mile_unseen_test_500] exit 0
+    Evaluating on 500 clips from evals\mile_unseen_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-clean4-ct2                  28.75    5.26     4.83-  5.70   0.14

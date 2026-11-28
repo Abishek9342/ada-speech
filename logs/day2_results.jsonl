@@ -1,0 +1,4 @@
+{"set": "evals\\cv_test_500.txt", "model": "models/ada-stt-base-clean4-ct2", "clips": 500, "rtf": 0.109, "vad": true, "wer": 37.22, "cer": 7.78, "cer_ci": [6.96, 8.65]}
+{"set": "evals\\kb_unseen_test_500.txt", "model": "models/ada-stt-base-clean4-ct2", "clips": 500, "rtf": 0.123, "vad": true, "wer": 32.28, "cer": 5.98, "cer_ci": [5.54, 6.38]}
+{"set": "evals\\kb_known_300.txt", "model": "models/ada-stt-base-clean4-ct2", "clips": 300, "rtf": 0.126, "vad": true, "wer": 28.19, "cer": 5.08, "cer_ci": [4.65, 5.53]}
+{"set": "evals\\mile_unseen_test_500.txt", "model": "models/ada-stt-base-clean4-ct2", "clips": 500, "rtf": 0.144, "vad": true, "wer": 28.75, "cer": 5.26, "cer_ci": [4.83, 5.7]}
