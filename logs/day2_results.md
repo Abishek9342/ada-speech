@@ -1,0 +1,7 @@
+# Day 2 fixed-list results
+
+CER % [95% bootstrap CI] / WER %, laptop CPU int8, beam 5, VAD on unless marked. Lists in evals/.
+
+| model | cv_test_500 | kb_unseen_test_500 | kb_known_300 | mile_unseen_test_500 | mile_known_300 | fleurs_all_300 | fleurs_nodigits_all | nonspeech | nonspeech (no VAD) | mean RTF |
+|---|---|---|---|---|---|---|---|---|---|---|
+| models/ada-stt-base-clean4-ct2 | **7.78** [7.0-8.7] / 37.2 | **5.98** [5.5-6.4] / 32.3 | **5.08** [4.7-5.5] / 28.2 | **5.26** [4.8-5.7] / 28.8 | **4.05** [3.4-4.7] / 22.0 | **14.32** [11.8-17.2] / 37.1 | **10.69** [8.9-12.6] / 34.7 | 0.0% halluc | 100.0% halluc | 0.20 |

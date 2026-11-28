@@ -107,3 +107,36 @@
     Evaluating on 300 clips from evals\fleurs_all_300.txt (cpu)
     model                                           WER %   CER %      CER 95% CI    RTF
     models/ada-stt-base-clean4-ct2                  37.14   14.32    11.85- 17.25   0.38
+2026-11-28T22:52:54  [eval-ada-stt-base-clean4-ct2-fleurs_nodigits_all] exit 0
+    Evaluating on 464 clips from evals\fleurs_nodigits_all.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-clean4-ct2                  34.67   10.69     8.95- 12.56   0.35
+2026-11-28T22:52:56  [eval-ada-stt-base-clean4-ct2-nonspeech-vad] exit 0
+    Evaluating on 32 clips from evals\nonspeech.txt (cpu)  [non-speech: hallucination rate]
+    model                                          halluc %    RTF
+    models/ada-stt-base-clean4-ct2                     0.00   0.00
+2026-11-28T22:53:19  [eval-ada-stt-base-clean4-ct2-nonspeech-novad] exit 0
+    Evaluating on 32 clips from evals\nonspeech.txt (cpu)  [non-speech: hallucination rate]
+    model                                          halluc %    RTF
+    models/ada-stt-base-clean4-ct2                   100.00   0.09
+2026-11-28T22:53:19  [results-table] exit 0
+    | model | cv_test_500 | kb_unseen_test_500 | kb_known_300 | mile_unseen_test_500 | mile_known_300 | fleurs_all_300 | fleurs_nodigits_all | nonspeech | nonspeech (no VAD) | mean RTF |
+    |---|---|---|---|---|---|---|---|---|---|---|
+    | models/ada-stt-base-clean4-ct2 | **7.78** [7.0-8.7] / 37.2 | **5.98** [5.5-6.4] / 32.3 | **5.08** [4.7-5.5] / 28.2 | **5.26** [4.8-5.7] / 28.8 | **4.05** [3.4-4.7] / 22.0 | **14.32** [11.8-17.2] / 37.1 | **10.69** [8.9-12.6] / 34.7 | 0.0% halluc | 100.0% halluc | 0.20 |
+2026-11-28T22:53:19  === evals done for models/ada-stt-base-clean4-ct2
+2026-11-28T22:58:19  [eval-ada-stt-base-combo3-ct2-cv_test_500] exit 0
+    Evaluating on 500 clips from evals\cv_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-combo3-ct2                  35.52    7.40     6.66-  8.18   0.11
+2026-11-28T23:05:55  [eval-ada-stt-base-combo3-ct2-kb_unseen_test_500] exit 0
+    Evaluating on 500 clips from evals\kb_unseen_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-combo3-ct2                  29.59    5.48     5.06-  5.89   0.12
+2026-11-28T23:10:20  [eval-ada-stt-base-combo3-ct2-kb_known_300] exit 0
+    Evaluating on 300 clips from evals\kb_known_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-combo3-ct2                  26.97    4.77     4.37-  5.23   0.13
+2026-11-28T23:22:11  [eval-ada-stt-base-combo3-ct2-mile_unseen_test_500] exit 0
+    Evaluating on 500 clips from evals\mile_unseen_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-combo3-ct2                  27.08    4.90     4.50-  5.33   0.14
