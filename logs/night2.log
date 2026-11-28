@@ -99,3 +99,11 @@
     Evaluating on 500 clips from evals\mile_unseen_test_500.txt (cpu)
     model                                           WER %   CER %      CER 95% CI    RTF
     models/ada-stt-base-clean4-ct2                  28.75    5.26     4.83-  5.70   0.14
+2026-11-28T21:54:09  [eval-ada-stt-base-clean4-ct2-mile_known_300] exit 0
+    Evaluating on 300 clips from evals\mile_known_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-clean4-ct2                  22.00    4.05     3.40-  4.71   0.16
+2026-11-28T22:18:45  [eval-ada-stt-base-clean4-ct2-fleurs_all_300] exit 0
+    Evaluating on 300 clips from evals\fleurs_all_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-clean4-ct2                  37.14   14.32    11.85- 17.25   0.38
