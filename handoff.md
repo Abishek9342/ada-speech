@@ -36,8 +36,9 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
   0 digits); 10,291 clips carry ZWNJ, which `clean_text` already drops from labels.
   Next: wait for train archive, get Kathbath kn, prepare + audit (`--language kn`), config with `language: kn`,
   train with the run 3 / 4b recipe (whichever wins).
-- Kathbath Kannada download started 12:19 (`C:da-data\download_kathbath_kn.ps1`, 35 parquet / 17.4 GB into
-  `C:da-dataaw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; in the logon task).
+- Kathbath Kannada download started 12:19 (`C:\ada-data\download_kathbath_kn.ps1`, 35 parquet / 17.4 GB into
+  `C:\ada-data\raw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; in the logon task).
+aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; in the logon task).
 - Run 4b dev CER (combo4 dev): 9.63 @2000, 7.80 @4000, 7.29 @6000.
 - Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
   while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
