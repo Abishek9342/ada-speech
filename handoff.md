@@ -44,6 +44,13 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   output `data/stt/kb-kn`, in the logon task). Kathbath kn: 59 train speakers (16 F hold 46.7k of 67.4k
   clips), only 6 F not in valid; the old picker held out all 6 (38% of train). Fix `8ba1e4a`: at most half of a
   gender's eligible speakers; Kannada holds out 3 F + 13 M (11.9k clips, 18%). Tamil split unchanged.
+- Kathbath Kannada prep DONE 15:15, LEAK CHECK PASS: train 55,443 clips / 119.0 h / 43 speakers, dev 6,077 /
+  13.1 h / 8, test 5,854 / 13.5 h / 8, test-known 2,062 / 4.8 h / 20. Only 2 audit flags. One woman holds ~43%
+  of dev and of test: cap clips per speaker when drawing the fixed Kannada eval lists.
+- Run 4b training finished 15:17: best = final step 20,000, dev CER 5.51 (run 4: 5.92, same dev set).
+  Export + fixed-list evals follow automatically.
+- MILE Kannada train download slowed to ~176 KB/s at 15:10 (OpenSLR server; new connections to the main site
+  and mirrors time out, internet itself fine). 15.0 of 22.6 GB; the script resumes on its own.
 - Run 4b dev CER (combo4 dev): 9.63 @2000, 7.80 @4000, 7.29 @6000.
 - Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
   while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
