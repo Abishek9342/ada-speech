@@ -22,3 +22,6 @@
 {"set": "evals\\mile_unseen_test_500.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 500, "rtf": 0.203, "vad": true, "wer": 35.95, "cer": 7.24, "cer_ci": [6.75, 7.73]}
 {"set": "evals\\mile_known_300.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 300, "rtf": 0.222, "vad": true, "wer": 32.56, "cer": 7.38, "cer_ci": [6.56, 8.27]}
 {"set": "evals\\fleurs_all_300.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 300, "rtf": 0.466, "vad": true, "wer": 35.72, "cer": 13.41, "cer_ci": [11.02, 16.19]}
+{"set": "evals\\fleurs_nodigits_all.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 464, "rtf": 0.447, "vad": true, "wer": 33.51, "cer": 10.14, "cer_ci": [8.48, 12.07]}
+{"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 32, "rtf": 0.005, "vad": true, "hallucination_pct": 0.0}
+{"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 32, "rtf": 0.928, "vad": false, "hallucination_pct": 100.0}
