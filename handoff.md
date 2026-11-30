@@ -15,7 +15,20 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
   `C:\ada-data\run4b.ps1` (log `logs/run4b.log`): waits for AC power, heat/battery/slow pauses, export to
   `models/ada-stt-base-clean4b-ct2`, then fixed-list evals once night2's evals are done. Added to the logon task.
 
+- Phase 0 research written into the strategy doc: speech-to-text data for te/kn/ml (Kannada easiest:
+  IISc-MILE SLR126 ~350 h + Kathbath) and text-to-speech (Piper-style VITS per language on Rasa / SYSPIN,
+  CC BY 4.0; licence and voice-consent traps listed). Owner chose **Kannada next**.
+- IISc-MILE Kannada download started (`C:\ada-data\download_mile_kn.ps1`, log
+  `C:\ada-data\raw\mile_kn_download.log`, resumable, in the logon task). Extraction needs ~29 GB more disk:
+  the old Tamil prep copies (`data/stt/kb-ta`, `mile-ta`, `cv-ta`, 39 GB) and the Tamil MILE tar (12.9 GB)
+  can go, but deleting them needs the owner's OK (the auto-mode check blocked it).
+- Day logs and plans moved to `docs/logs/`; `logs/` keeps only live machine logs. night2/prep scripts point at
+  `docs/logs/day2_prep.log` so a restart does not rerun data prep.
+- Workspace regrouped into `Projects/ai`, `web`, `games`; this repo moves to `Projects/ai/ada-speech` only after
+  the run 4b chain and night2 finish (the scheduled tasks and scripts use the current path).
+
 **Open / next**
+- Owner OK to delete the old Tamil prep copies + Tamil tar, then extract Kannada and prepare it like Tamil.
 - Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
   while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
 - When run 4b is scored: if it beats run 3, clean data wins and run 5 (noise) builds on 4b; else on run 3.
