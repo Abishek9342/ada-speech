@@ -148,6 +148,8 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   test 960 / 3.2 h / 8 (16 held-out train speakers x 120 clips), test-known 21,891 / 72.8 h / 190. NOTE the official
   MILE test speakers are NOT in train (0 shared), so "test-known" is really a second unseen set. Flags: train 2,935
   repeated transcripts, test/test-known ZWNJ only (labels as published; clean_text drops it).
+- MILE kn fixed lists: `evals/kn_mile_unseen_test_500` (balanced, 8 held-out speakers x 62-63) and
+  `evals/kn_mile_known_300` (balanced, 190 official-test speakers x 1-2). Not yet scored (kn1 chain predates them).
 
 ## 2026-11-28 (laptop, Day 2)
 
