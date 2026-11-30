@@ -36,7 +36,8 @@ def main() -> None:
                         "every source's test/ and test-known/ for a combined set, and FLEURS")
     args = p.parse_args()
 
-    clips = {s: load_split(args.data / s, s) for s in ("train", "dev", "test", "test-known") if (args.data / s).exists()}
+    clips = {s: load_split(args.data / s, s) for s in ("train", "dev", "test", "test-known", "test-valid")
+             if (args.data / s).exists()}
     extra = {f"{d.parent.name}/{d.name}": load_split(d, f"{d.parent.name}/{d.name}") for d in args.test_dirs}
     report = audit(clips, max_s=args.max_seconds, extra_tests=extra, language=args.language)
 

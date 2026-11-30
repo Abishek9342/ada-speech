@@ -25,6 +25,15 @@ Supported inputs:
                          .../Kathbath/tamil (train-*.parquet, valid-*.parquet; FLAC inside).
                          dev/ and test/ = held-out train speakers (unseen voices);
                          official valid (seen speakers) goes to test-known/.
+  --format indicvoices : AI4Bharat IndicVoices language folder from Hugging Face, e.g.
+                         .../IndicVoices/telugu (same parquet layout and hold-out as kathbath;
+                         valid goes to test-known/ if its speakers are in train, else test-valid/;
+                         clips whose transcript has a <tag> such as <unintelligible> are dropped)
+  --format svarah      : AI4Bharat Svarah (Indian-accented English, Hugging Face parquet,
+                         data/test-*.parquet; 16 kHz WAV inside). TEST-ONLY: everything goes to
+                         test/. It has no speaker column, so the speaker id is built from each
+                         clip's speaker metadata (115 distinct of the 117 published speakers);
+                         per-speaker metadata (native language, state, ...) goes to speakers.csv.
   --format csv         : your own data, a CSV with columns `path,text`
                          and optionally `speaker` (paths relative to the CSV);
                          split into train/test here, keeping each speaker in one split
@@ -41,6 +50,7 @@ from __future__ import annotations
 import argparse
 import csv
 import random
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -280,6 +290,33 @@ def from_mile(src: Path, holdout_speakers: int = 16) -> dict[str, list[Row]]:
     return splits
 
 
+def pick_holdout(train_spk: dict[str, tuple[int, str]], excluded: set[str], n: int) -> list[str]:
+    """Train speakers to move out into dev/test: closest to the median clip count, genders
+    alternating, never one of `excluded` (e.g. the official valid speakers).
+
+    At most half of a gender's eligible speakers are held out, so train keeps that gender's
+    voices (Kathbath Kannada has only 6 eligible women holding 20k of 67k train clips; taking all
+    6 moved 38% of train into dev/test). Freed slots go to the other gender.
+    """
+    import statistics
+
+    if n <= 0 or not train_spk:
+        return []
+    median = statistics.median(c for c, _ in train_spk.values())
+    candidates = sorted((s for s in train_spk if s not in excluded),
+                        key=lambda s: (abs(train_spk[s][0] - median), s))
+    by_gender: dict[str, list[str]] = {}
+    for s in candidates:
+        by_gender.setdefault(train_spk[s][1], []).append(s)
+    held: list[str] = []
+    queues = [by_gender[g][: len(by_gender[g]) // 2] for g in sorted(by_gender)]
+    while len(held) < n and any(queues):
+        for q in queues:
+            if q and len(held) < n:
+                held.append(q.pop(0))
+    return held
+
+
 def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str, list[Row]]:
     """AI4Bharat Kathbath (Hugging Face parquet): train-*.parquet and valid-*.parquet.
 
@@ -290,8 +327,6 @@ def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str,
     median clip count, alternating gender, never one of the valid speakers) and alternated into
     dev/ and test/. The official valid set is kept as test-known/ (seen speakers, report as such).
     """
-    import statistics
-
     import pyarrow.parquet as pq
 
     def speakers_of(pattern: str) -> dict[str, tuple[int, str]]:
@@ -332,27 +367,149 @@ def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str,
         raise SystemExit(f"No train-*.parquet in {src} (point --src at the language folder, e.g. 'tamil' or 'kannada').")
     train_spk = speakers_of("train-*.parquet")
     valid_spk = set(speakers_of("valid-*.parquet"))
-    median = statistics.median(c for c, _ in train_spk.values())
-    candidates = sorted((s for s in train_spk if s not in valid_spk),
-                        key=lambda s: (abs(train_spk[s][0] - median), s))
-    by_gender: dict[str, list[str]] = {}
-    for s in candidates:
-        by_gender.setdefault(train_spk[s][1], []).append(s)
-    # At most half of a gender's eligible speakers are held out, so train keeps that gender's
-    # voices (Kannada has only 6 eligible women holding 20k of 67k train clips; taking all 6
-    # moved 38% of train into dev/test). Freed slots go to the other gender.
-    held: list[str] = []
-    queues = [by_gender[g][: len(by_gender[g]) // 2] for g in sorted(by_gender)]
-    while len(held) < holdout_speakers and any(queues):
-        for q in queues:
-            if q and len(held) < holdout_speakers:
-                held.append(q.pop(0))
+    held = pick_holdout(train_spk, valid_spk, holdout_speakers)
     split_of_held = dev_test_split(held)
     print(f"  holding out {len(held)} speakers: "
           + ", ".join(f"{s}({train_spk[s][1][:1]},{train_spk[s][0]})" for s in held))
 
     splits = read("train-*.parquet", lambda spk: split_of_held.get(spk, "train"))
     splits.update(read("valid-*.parquet", lambda spk: "test-known"))
+    return splits
+
+
+SVARAH_META = ["gender", "age-group", "primary_language", "native_place_state",
+               "native_place_district", "highest_qualification", "job_category", "occupation_domain"]
+
+
+def from_svarah(src: Path, out: Path) -> dict[str, list[Row]]:
+    """AI4Bharat Svarah (parquet, test only). Never train on it: everything goes to test/.
+
+    There is no speaker id column (file-name prefixes are per recording session, ~2,900 of them),
+    but every clip carries its speaker's metadata. Speaker = sv_<native language>_<hash of all
+    metadata fields>; this gives 115 speakers for the published 117 (two metadata twins merge).
+    The metadata of each speaker is written to <out>/speakers.csv (outside the split folder).
+    """
+    import hashlib
+
+    import pyarrow.parquet as pq
+
+    files = sorted(src.glob("test-*.parquet")) or sorted(src.glob("data/test-*.parquet"))
+    if not files:
+        raise SystemExit(f"No test-*.parquet in {src} or {src / 'data'}.")
+    rows: list[Row] = []
+    speakers: dict[str, dict[str, str]] = {}
+    seen: set[str] = set()
+    for n, path in enumerate(files, 1):
+        print(f"  {path.name} ({n}/{len(files)})", flush=True)
+        for batch in pq.ParquetFile(path).iter_batches(batch_size=256):
+            for r in batch.to_pylist():
+                meta = {k: (r.get(k) or "").strip() for k in SVARAH_META}
+                key = hashlib.sha1("|".join(meta.values()).encode("utf-8")).hexdigest()[:8]
+                lang = (meta["primary_language"] or "unknown").lower().replace(" ", "")
+                speaker = f"sv_{lang}_{key}"
+                speakers.setdefault(speaker, meta)
+                audio = r["audio_filepath"]
+                name = Path(audio["path"]).name
+                if name in seen:
+                    raise SystemExit(f"Svarah: file name {name} appears twice ({path.name}).")
+                seen.add(name)
+                dst = out / "test" / name
+                if not dst.exists():
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    dst.write_bytes(audio["bytes"])
+                rows.append((dst, r["text"], speaker))
+    out.mkdir(parents=True, exist_ok=True)
+    with open(out / "speakers.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["speaker", *SVARAH_META])
+        for spk in sorted(speakers):
+            w.writerow([spk, *speakers[spk].values()])
+    print(f"  {len(rows)} clips, {len(speakers)} speakers (metadata in {out / 'speakers.csv'})")
+    return {"test": rows}
+
+
+IV_TAG = re.compile(r"<[^>]*>|\[[^\]]*\]")
+
+
+def from_indicvoices(src: Path, out: Path, holdout_speakers: int = 16,
+                     text_field: str = "normalized") -> dict[str, list[Row]]:
+    """AI4Bharat IndicVoices (Hugging Face parquet): <language>/train-*.parquet and valid-*.parquet.
+
+    Same layout and hold-out rule as Kathbath (FLAC bytes written straight into <out>/<split>/,
+    `holdout_speakers` train speakers picked by pick_holdout() and paired into dev/ and test/).
+    The official valid set is checked against train speakers: if any valid speaker also speaks
+    in train it goes to test-known/ (seen voices; Telugu: yes), otherwise to test-valid/ (unseen).
+
+    Transcripts: `normalized` (the dataset's `text` column, standard spelling) or `verbatim`
+    (spelling as pronounced, e.g. dialect forms). The sanitised columns have no noise markers
+    except `<unintelligible>` (and any other <...> / [...] tag): those clips are dropped from
+    EVERY split, because their reference is incomplete by definition (a model cannot be scored
+    against words nobody could hear). Clips with empty text are dropped too.
+    """
+    import pyarrow.parquet as pq
+
+    column = {"normalized": "text", "verbatim": "verbatim"}[text_field]
+
+    def speakers_of(pattern: str) -> dict[str, tuple[int, str]]:
+        stats: dict[str, list] = {}
+        for p in sorted(src.glob(pattern)):
+            t = pq.read_table(p, columns=["speaker_id", "gender"])
+            for spk, g in zip(t.column("speaker_id").to_pylist(), t.column("gender").to_pylist()):
+                s = stats.setdefault(f"iv_{spk}", [0, g or ""])
+                s[0] += 1
+        return {k: (v[0], v[1]) for k, v in stats.items()}
+
+    seen_names: set[str] = set()
+    dropped = {"tag": 0, "empty": 0}
+
+    def read(pattern: str, split_of) -> dict[str, list[Row]]:
+        rows: dict[str, list[Row]] = {}
+        files = sorted(src.glob(pattern))
+        for n, path in enumerate(files, 1):
+            print(f"  {path.name} ({n}/{len(files)})", flush=True)
+            for batch in pq.ParquetFile(path).iter_batches(batch_size=256):
+                for r in batch.to_pylist():
+                    text = (r[column] or "").strip()
+                    if IV_TAG.search(text):
+                        dropped["tag"] += 1
+                        continue
+                    if not text:
+                        dropped["empty"] += 1
+                        continue
+                    speaker = f"iv_{r['speaker_id']}"
+                    split = split_of(speaker)
+                    name = Path(r["audio_filepath"].get("path") or "").name
+                    if not name:
+                        raise SystemExit(f"IndicVoices: a clip in {path.name} has no audio file name.")
+                    name = Path(name).with_suffix(".flac").name
+                    if name in seen_names:
+                        raise SystemExit(f"IndicVoices: file name {name} appears twice ({path.name}).")
+                    seen_names.add(name)
+                    dst = out / split / name
+                    if not dst.exists():
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        dst.write_bytes(r["audio_filepath"]["bytes"])
+                    rows.setdefault(split, []).append((dst, text, speaker))
+        return rows
+
+    if not list(src.glob("train-*.parquet")):
+        raise SystemExit(f"No train-*.parquet in {src} (point --src at the language folder, e.g. 'telugu').")
+    train_spk = speakers_of("train-*.parquet")
+    valid_spk = set(speakers_of("valid-*.parquet"))
+    overlap = valid_spk & set(train_spk)
+    valid_split = "test-known" if overlap else "test-valid"
+    print(f"  official valid: {len(valid_spk)} speakers, {len(overlap)} also in train -> {valid_split}/")
+    held = pick_holdout(train_spk, valid_spk, holdout_speakers)
+    split_of_held = dev_test_split(held)
+    genders: dict[str, int] = {}
+    for s in held:
+        genders[train_spk[s][1]] = genders.get(train_spk[s][1], 0) + 1
+    print(f"  holding out {len(held)} speakers ({genders}), "
+          f"{sum(train_spk[s][0] for s in held)} clips")
+
+    splits = read("train-*.parquet", lambda spk: split_of_held.get(spk, "train"))
+    splits.update(read("valid-*.parquet", lambda spk: valid_split))
+    print(f"  dropped {dropped['tag']} clips with a <tag> / [tag] and {dropped['empty']} empty clips")
     return splits
 
 
@@ -395,14 +552,15 @@ def apply_filters(splits: dict[str, list[Row]], drop_digit_clips: bool,
     before = len(train)
     if drop_digit_clips:
         train = [r for r in train if not any(ch.isdigit() for ch in r[1])]
-    held_out = [s for s in ("dev", "test", "test-known") if s in splits]
+    held_out = [s for s in ("dev", "test", "test-known", "test-valid") if s in splits]
     if dedupe_test_sentences and held_out:
         test_sentences = {normalize(r[1]) for s in held_out for r in splits[s]}
         train = [r for r in train if normalize(r[1]) not in test_sentences]
         # Dev picks the checkpoint, so it must not share sentences with test either
         # (Common Voice's official dev/test and MILE's held-out speakers share a few prompts).
         if "dev" in splits:
-            tested = {normalize(r[1]) for s in ("test", "test-known") if s in splits for r in splits[s]}
+            tested = {normalize(r[1]) for s in ("test", "test-known", "test-valid")
+                      if s in splits for r in splits[s]}
             dev = [r for r in splits["dev"] if normalize(r[1]) not in tested]
             if len(dev) != len(splits["dev"]):
                 print(f"Dedupe removed {len(splits['dev']) - len(dev)} dev clips whose sentence is in test.")
@@ -420,7 +578,7 @@ def apply_filters(splits: dict[str, list[Row]], drop_digit_clips: bool,
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--format", required=True,
-                   choices=["commonvoice", "fleurs", "mile", "kathbath", "csv"])
+                   choices=["commonvoice", "fleurs", "mile", "kathbath", "svarah", "csv"])
     p.add_argument("--src", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--test-fraction", type=float, default=0.1, help="csv format only")
@@ -428,7 +586,9 @@ def main() -> None:
     p.add_argument("--max-test", type=int, default=None)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--holdout-speakers", type=int, default=16,
-                   help="kathbath/mile: train speakers moved out into dev/test (unseen voices)")
+                   help="kathbath/indicvoices/mile: train speakers moved out into dev/test (unseen voices)")
+    p.add_argument("--iv-text", choices=["normalized", "verbatim"], default="normalized",
+                   help="indicvoices: transcript column (normalized = standard spelling, the dataset's text)")
     p.add_argument("--drop-digit-clips", action="store_true",
                    help="train only: drop clips whose transcript contains digits "
                         "(for the 'numbers as words' convention)")
@@ -451,6 +611,8 @@ def main() -> None:
         splits = from_mile(args.src, args.holdout_speakers)
     elif args.format == "kathbath":
         splits = from_kathbath(args.src, args.out, args.holdout_speakers)
+    elif args.format == "svarah":
+        splits = from_svarah(args.src, args.out)
     else:
         splits = from_csv(args.src, args.test_fraction, args.seed)
 
@@ -464,7 +626,7 @@ def main() -> None:
             if args.flac16k:
                 splits[name] = convert_rows_to_flac(splits[name], args.out / name, args.workers)
     caps = {"train": args.max_train, "dev": args.max_test, "test": args.max_test,
-            "test-known": args.max_test}
+            "test-known": args.max_test, "test-valid": args.max_test}
     counts = {name: _write_split(rows, args.out / name, caps.get(name))
               for name, rows in splits.items()}
     print(f"Wrote {counts} examples to {args.out}")

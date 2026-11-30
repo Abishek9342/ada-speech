@@ -236,3 +236,93 @@ def test_mile_speaker_ids_for_tamil_and_kannada_names():
     assert prep._mile_speaker("MILE_03_SP_0002_UTT_0001") == "MILE_03_SP_0002"
     assert prep._mile_speaker("MILE_03_SP_0003_UTT_0000") != prep._mile_speaker(
         "MILE_03_SP_0002_UTT_0000")
+
+
+def test_svarah_is_test_only_with_metadata_speakers(tmp_path):
+    import io
+
+    pa = pytest.importorskip("pyarrow")
+    import pyarrow.parquet as pq
+
+    def rec(path, text, lang, district):
+        buf = io.BytesIO()
+        sf.write(buf, np.zeros(16000, dtype="float32"), 16000, format="WAV")
+        meta = {k: "x" for k in prep.SVARAH_META}
+        meta.update(primary_language=lang, native_place_district=district)
+        return {"audio_filepath": {"bytes": buf.getvalue(), "path": path}, "duration": 1.0,
+                "text": text, **meta}
+
+    src, out = tmp_path / "svarah", tmp_path / "out"
+    (src / "data").mkdir(parents=True)
+    pq.write_table(pa.Table.from_pylist([
+        rec("1_f1_chunk_0.wav", "Hello there.", "Tamil", "Madurai"),
+        rec("2_f9_chunk_0.wav", "Pay 20 rupees", "Tamil", "Madurai"),   # same speaker, other session
+        rec("3_f2_chunk_0.wav", "Good morning", "Nepali", "Kalimpong"),
+    ]), src / "data" / "test-00000-of-00001.parquet")
+    splits = prep.from_svarah(src, out)
+    assert list(splits) == ["test"]
+    spk = [r[2] for r in splits["test"]]
+    assert spk[0] == spk[1] != spk[2] and spk[0].startswith("sv_tamil_") and spk[2].startswith("sv_nepali_")
+    assert prep._write_split(splits["test"], out / "test", None) == 3
+    assert splits["test"][1][1] == "Pay 20 rupees"   # test labels stay as published
+    lines = (out / "speakers.csv").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 3 and "primary_language" in lines[0]
+
+
+def _indicvoices_parquet(path, rows):
+    import io
+
+    pa = pytest.importorskip("pyarrow")
+    import pyarrow.parquet as pq
+
+    recs = []
+    for name, spk, text, gender in rows:
+        buf = io.BytesIO()
+        sf.write(buf, np.zeros(16000, dtype="float32"), 16000, format="FLAC")
+        recs.append({"audio_filepath": {"bytes": buf.getvalue(), "path": name}, "text": text,
+                     "verbatim": text + " v", "normalized": text, "duration": 1.0,
+                     "speaker_id": spk, "gender": gender})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(pa.Table.from_pylist(recs), path)
+
+
+def _iv_train(src):
+    gender = {"S1": "Female", "S2": "Female", "S3": "Female", "S4": "Female",
+              "S5": "Male", "S6": "Male", "S7": "Male", "S8": "Male"}
+    words = ["ఒకటి", "రెండు", "మూడు", "నాలుగు", "ఐదు", "ఆరు", "ఏడు", "ఎనిమిది"]
+    rows = [(f"{s}_chunk_1.flac", s, words[i], gender[s]) for i, s in enumerate(gender)]
+    rows += [("S1_chunk_2.flac", "S1", "తొమ్మిది <unintelligible>", "Female"),
+             ("S2_chunk_2.flac", "S2", "  ", "Female")]
+    _indicvoices_parquet(src / "train-00000-of-00001.parquet", rows)
+    return gender
+
+
+def test_indicvoices_valid_with_train_speakers_is_known_and_tags_are_dropped(tmp_path):
+    src, out = tmp_path / "telugu", tmp_path / "out"
+    gender = _iv_train(src)
+    _indicvoices_parquet(src / "valid-00000-of-00001.parquet",
+                         [("V1_chunk_1.flac", "S1", "పది", "Female"),
+                          ("V9_chunk_1.flac", "S9", "వంద <unintelligible>", "Male")])
+    splits = prep.from_indicvoices(src, out, holdout_speakers=4)
+    held = {r[2] for r in splits["dev"] + splits["test"]}
+    # S1 speaks in valid (never held out); half of 3 eligible women = 1, half of 4 men = 2
+    assert len(held) == 3 and "iv_S1" not in held
+    assert {gender[s[3:]] for s in held} == {"Female", "Male"}
+    assert not held & {r[2] for r in splits["train"]}
+    assert [r[0].name for r in splits["test-known"]] == ["V1_chunk_1.flac"]   # tagged clip dropped
+    every = [r for rows in splits.values() for r in rows]
+    assert len(every) == 9 and not any("<" in r[1] or not r[1] for r in every)
+    assert (out / "test-known" / "V1_chunk_1.flac").exists()
+
+
+def test_indicvoices_unseen_valid_becomes_test_valid_and_verbatim_option(tmp_path):
+    src, out = tmp_path / "telugu", tmp_path / "out"
+    _iv_train(src)
+    _indicvoices_parquet(src / "valid-00000-of-00001.parquet", [("V9_chunk_1.flac", "S9", "పది", "Male")])
+    splits = prep.from_indicvoices(src, out, holdout_speakers=2, text_field="verbatim")
+    assert "test-known" not in splits
+    assert [(r[1], r[2]) for r in splits["test-valid"]] == [("పది v", "iv_S9")]
+    # the leak gate and the sentence dedupe see test-valid as a held-out set
+    filtered = prep.apply_filters({"train": [(out / "x.flac", "పది v", "iv_S1")], **splits},
+                                  False, True, 0)
+    assert all(r[1] != "పది v" for r in filtered["train"])

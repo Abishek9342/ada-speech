@@ -164,7 +164,7 @@ def leakage(clips_by_split: dict[str, list[Clip]],
             extra_tests: dict[str, list[Clip]]) -> dict[str, int]:
     """Sentence and speaker overlap of every held-out set with train, and of test sets with dev.
 
-    Held-out sets: this folder's dev/, test/, test-known/ plus `extra_tests` (e.g. the test
+    Held-out sets: this folder's dev/, test/, test-known/, test-valid/ plus `extra_tests` (e.g. the test
     folders of every source of a combined set, and FLEURS). Keys look like
     `<set>_sentences_seen_in_<train|dev>`; any value > 0 is a leak except EXPECTED_LEAKS.
     """
@@ -176,7 +176,7 @@ def leakage(clips_by_split: dict[str, list[Clip]],
 
     leaks: dict[str, int] = {}
     refs = {k: clips_by_split[k] for k in ("train", "dev") if k in clips_by_split}
-    held = {k: clips_by_split[k] for k in ("dev", "test", "test-known") if k in clips_by_split}
+    held = {k: clips_by_split[k] for k in ("dev", "test", "test-known", "test-valid") if k in clips_by_split}
     held.update(extra_tests)
     for ref_name, ref in refs.items():
         ref_texts, ref_spk = texts(ref), speakers(ref)
