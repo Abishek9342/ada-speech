@@ -1,0 +1,40 @@
+﻿2026-11-30T18:49:47  === MILE KN PREP START
+2026-11-30T19:50:35  [mile-kn-prep] exit 0
+      holding out 16 speakers: MILE_03_SP_0001(120), MILE_03_SP_0005(120), MILE_03_SP_0007(120), MILE_03_SP_0008(120), MILE_03_SP_0013(120), MILE_03_SP_0019(120), MILE_03_SP_0020(120), MILE_03_SP_0021(120), MILE_03_SP_0023(120), MILE_03_SP_0026(120), MILE_03_SP_0031(120), MILE_03_SP_0032(120), MILE_03_SP_0040(120), MILE_03_SP_0100(120), MILE_03_SP_0101(120), MILE_03_SP_0102(120)
+    Dedupe removed 63 dev clips whose sentence is in test.
+    Filters removed 6373 of 81730 train clips.
+    Wrote {'train': 75357, 'test-known': 21891, 'dev': 897, 'test': 960} examples to data\stt\mile-kn
+2026-11-30T19:51:02  [mile-kn-audit] exit 0
+    == Size ==
+    train  clips=75357  hours=250.06  unknown_duration=0  median_s=11.38  speakers=707  top_speaker_share=0.002
+    dev    clips=897  hours=3.07  unknown_duration=0  median_s=11.62  speakers=8  top_speaker_share=0.127
+    test   clips=960  hours=3.2  unknown_duration=0  median_s=11.65  speakers=8  top_speaker_share=0.125
+    test-known clips=21891  hours=72.77  unknown_duration=0  median_s=11.31  speakers=190  top_speaker_share=0.005
+    == Train/test leakage ==
+    dev_sentences_seen_in_train: 0
+    dev_speakers_seen_in_train: 0
+    test_sentences_seen_in_train: 0
+    test_speakers_seen_in_train: 0
+    test-known_sentences_seen_in_train: 0
+    test-known_speakers_seen_in_train: 0  (expected)
+    test_sentences_seen_in_dev: 0
+    test_speakers_seen_in_dev: 0
+    test-known_sentences_seen_in_dev: 0
+    test-known_speakers_seen_in_dev: 0
+    test_clips: 960
+    LEAK CHECK: PASS
+    == Flags (clip may be counted under several reasons) ==
+    [train] 75357 clips, 3037 flags
+         2935  transcript repeated Nx in train
+           98  longer than Ns
+            4  speaking rate N chars/s vs median N
+    [dev] 897 clips, 0 flags
+    [test] 960 clips, 474 flags
+          474  contains invisible format characters
+    [test-known] 21891 clips, 10362 flags
+        10291  contains invisible format characters
+           65  longer than Ns
+            5  speaking rate N chars/s vs median N
+            1  very short audio
+    Wrote 13873 flags to data\stt\mile-kn\audit_flags.csv. Listen to a sample before deciding.
+2026-11-30T19:51:02  === MILE KN PREP DONE

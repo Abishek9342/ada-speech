@@ -139,6 +139,16 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
 - Telugu READY for the combined model: kb-te 119 h + iv-te 528 h train (~647 h), 6 fixed te lists. No training run yet.
   Open: IndicVoices is 4x Kathbath and conversational; consider capping iv-te hours per step or per speaker in the mix.
 
+- KANNADA MILE (agent, 30 Nov): train archive was crawling (~33 KB/s); `download_mile_kn.ps1` now alternates the
+  ELDA mirror (bytes checked identical) and the main site, 30 s connect timeout, 30 min per attempt, and skips an
+  archive already extracted (a restart had begun re-downloading the deleted test tar; stray 3 MB partial
+  `raw/mile_kannada_test.tar.gz` left, safe to delete). Main site then gave ~1.9 MB/s: done 18:35, extracted 18:48.
+- MILE kn prep (`C:/ada-data/prep_mile_kn.ps1`, BelowNormal, log `logs/kn_mile_prep.log`): `data/stt/mile-kn`
+  LEAK CHECK PASS: train 75,357 / 250.1 h / 707 spk (filters removed 6,373 of 81,730), dev 897 / 3.1 h / 8,
+  test 960 / 3.2 h / 8 (16 held-out train speakers x 120 clips), test-known 21,891 / 72.8 h / 190. NOTE the official
+  MILE test speakers are NOT in train (0 shared), so "test-known" is really a second unseen set. Flags: train 2,935
+  repeated transcripts, test/test-known ZWNJ only (labels as published; clean_text drops it).
+
 ## 2026-11-28 (laptop, Day 2)
 
 **What changed**
