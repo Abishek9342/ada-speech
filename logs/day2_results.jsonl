@@ -17,3 +17,5 @@
 {"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 32, "rtf": 0.006, "vad": true, "hallucination_pct": 0.0}
 {"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 32, "rtf": 0.729, "vad": false, "hallucination_pct": 100.0}
 {"set": "evals\\cv_test_500.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 500, "rtf": 0.179, "vad": true, "wer": 36.59, "cer": 7.33, "cer_ci": [6.62, 8.09]}
+{"set": "evals\\kb_unseen_test_500.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 500, "rtf": 0.196, "vad": true, "wer": 29.55, "cer": 5.48, "cer_ci": [5.1, 5.88]}
+{"set": "evals\\kb_known_300.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 300, "rtf": 0.214, "vad": true, "wer": 27.1, "cer": 4.78, "cer_ci": [4.35, 5.24]}
