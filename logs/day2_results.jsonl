@@ -13,3 +13,7 @@
 {"set": "evals\\mile_unseen_test_500.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 500, "rtf": 0.143, "vad": true, "wer": 27.08, "cer": 4.9, "cer_ci": [4.5, 5.33]}
 {"set": "evals\\mile_known_300.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 300, "rtf": 0.161, "vad": true, "wer": 20.13, "cer": 3.75, "cer_ci": [3.13, 4.48]}
 {"set": "evals\\fleurs_all_300.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 300, "rtf": 0.368, "vad": true, "wer": 35.42, "cer": 13.89, "cer_ci": [11.37, 17.01]}
+{"set": "evals\\fleurs_nodigits_all.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 464, "rtf": 21.315, "vad": true, "wer": 32.84, "cer": 10.24, "cer_ci": [8.43, 12.26]}
+{"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 32, "rtf": 0.006, "vad": true, "hallucination_pct": 0.0}
+{"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 32, "rtf": 0.729, "vad": false, "hallucination_pct": 100.0}
+{"set": "evals\\cv_test_500.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 500, "rtf": 0.179, "vad": true, "wer": 36.59, "cer": 7.33, "cer_ci": [6.62, 8.09]}
