@@ -109,6 +109,25 @@ def test_kathbath_holds_out_at_most_half_of_a_gender(tmp_path):
     assert sum(gender[int(s[3:])] == "Female" for s in {r[2] for r in splits["train"]}) == 1
 
 
+def test_kathbath_holdout_from_valid(tmp_path):
+    # Malayalam case: every train speaker is also in valid. Without the flag nobody can be held
+    # out; with it, held speakers leave train and their valid clips go to their dev/test split.
+    src = tmp_path / "malayalam"
+    gender = {1: "Female", 2: "Female", 3: "Male", 4: "Male"}
+    words = ["ഒന്ന്", "രണ്ട്", "മൂന്ന്", "നാല്"]
+    _kathbath_parquet(src / "train-00000-of-00001.parquet",
+                      [(f"c{s}.m4a", s, words[s - 1], gender[s]) for s in gender])
+    _kathbath_parquet(src / "valid-00000-of-00001.parquet",
+                      [(f"v{s}.m4a", s, words[s - 1], gender[s]) for s in gender])
+    assert "dev" not in prep.from_kathbath(src, tmp_path / "a", holdout_speakers=2)
+    splits = prep.from_kathbath(src, tmp_path / "b", holdout_speakers=2, holdout_from_valid=True)
+    held = {r[2] for r in splits["dev"] + splits.get("test", [])}
+    assert len(held) == 2 and {gender[int(s[3:])] for s in held} == {"Female", "Male"}
+    assert not held & {r[2] for r in splits["train"] + splits["test-known"]}
+    assert len(splits["dev"]) + len(splits.get("test", [])) == 4   # 2 train + 2 valid clips
+    assert len(splits["test-known"]) == 2
+
+
 def test_kathbath_refuses_repeated_file_names(tmp_path):
     src = tmp_path / "tamil"
     _kathbath_parquet(src / "train-00000-of-00001.parquet",

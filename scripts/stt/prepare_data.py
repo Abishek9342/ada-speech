@@ -317,7 +317,8 @@ def pick_holdout(train_spk: dict[str, tuple[int, str]], excluded: set[str], n: i
     return held
 
 
-def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str, list[Row]]:
+def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16,
+                  holdout_from_valid: bool = False) -> dict[str, list[Row]]:
     """AI4Bharat Kathbath (Hugging Face parquet): train-*.parquet and valid-*.parquet.
 
     Audio is stored inside the parquet as FLAC bytes; it is written straight into
@@ -326,6 +327,10 @@ def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str,
     new voices. Instead, `holdout_speakers` train speakers are moved out (those closest to the
     median clip count, alternating gender, never one of the valid speakers) and alternated into
     dev/ and test/. The official valid set is kept as test-known/ (seen speakers, report as such).
+
+    `holdout_from_valid`: valid speakers may be held out too, and their valid clips then go to
+    the same dev/test split as their train clips (they are unseen once out of train). Needed for
+    Malayalam: 16 of its 17 train speakers are in valid, so nobody else is eligible.
     """
     import pyarrow.parquet as pq
 
@@ -367,13 +372,15 @@ def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str,
         raise SystemExit(f"No train-*.parquet in {src} (point --src at the language folder, e.g. 'tamil' or 'kannada').")
     train_spk = speakers_of("train-*.parquet")
     valid_spk = set(speakers_of("valid-*.parquet"))
-    held = pick_holdout(train_spk, valid_spk, holdout_speakers)
+    held = pick_holdout(train_spk, set() if holdout_from_valid else valid_spk, holdout_speakers)
     split_of_held = dev_test_split(held)
     print(f"  holding out {len(held)} speakers: "
           + ", ".join(f"{s}({train_spk[s][1][:1]},{train_spk[s][0]})" for s in held))
 
     splits = read("train-*.parquet", lambda spk: split_of_held.get(spk, "train"))
-    splits.update(read("valid-*.parquet", lambda spk: "test-known"))
+    valid = read("valid-*.parquet", lambda spk: split_of_held.get(spk, "test-known"))
+    for split, rows in valid.items():
+        splits.setdefault(split, []).extend(rows)
     return splits
 
 
@@ -587,6 +594,9 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--holdout-speakers", type=int, default=16,
                    help="kathbath/indicvoices/mile: train speakers moved out into dev/test (unseen voices)")
+    p.add_argument("--holdout-from-valid", action="store_true",
+                   help="kathbath: also hold out speakers who are in the official valid set (their valid "
+                        "clips follow them into dev/test); for languages where every speaker is in valid")
     p.add_argument("--iv-text", choices=["normalized", "verbatim"], default="normalized",
                    help="indicvoices: transcript column (normalized = standard spelling, the dataset's text)")
     p.add_argument("--drop-digit-clips", action="store_true",
@@ -610,7 +620,7 @@ def main() -> None:
     elif args.format == "mile":
         splits = from_mile(args.src, args.holdout_speakers)
     elif args.format == "kathbath":
-        splits = from_kathbath(args.src, args.out, args.holdout_speakers)
+        splits = from_kathbath(args.src, args.out, args.holdout_speakers, args.holdout_from_valid)
     elif args.format == "svarah":
         splits = from_svarah(args.src, args.out)
     else:
