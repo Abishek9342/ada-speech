@@ -18,15 +18,23 @@ _WHITESPACE = re.compile(r"\s+")
 # Two spellings of "sri": SHA (U+0BB6, rare) and SA (U+0BB8, common).
 _SRI = ("ஶ்ரீ", "ஸ்ரீ")
 _APOSTROPHES = "'’ʼ"
+# Malayalam chillu letters: old (Unicode 5.0) spelling is consonant + virama + ZWJ; the atomic
+# letters U+0D7A-0D7F replace it. Dropping the ZWJ alone would turn a chillu (ൻ) into consonant +
+# visible virama (ന്), a different letter, so map the old spelling first.
+_CHILLU = re.compile("([ണനരലളക])്‍")
+_CHILLU_MAP = {"ണ": "ൺ", "ന": "ൻ", "ര": "ർ",
+               "ല": "ൽ", "ള": "ൾ", "ക": "ൿ"}
 
 
 def clean_text(text: str) -> str:
     """Invisible-character cleanup, safe for training labels and for scoring.
 
-    NFC, drop format characters (Unicode Cf: ZWJ, ZWNJ, zero-width space, BOM, ...),
+    NFC, old-style Malayalam chillu (consonant + virama + ZWJ) to the atomic chillu letter,
+    drop format characters (Unicode Cf: ZWJ, ZWNJ, zero-width space, BOM, ...),
     no-break space to space, one spelling of "sri", collapse whitespace.
     """
     text = unicodedata.normalize("NFC", text)
+    text = _CHILLU.sub(lambda m: _CHILLU_MAP[m.group(1)], text)
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
     text = text.replace(" ", " ").replace(*_SRI)
     return _WHITESPACE.sub(" ", text).strip()

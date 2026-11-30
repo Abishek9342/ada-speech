@@ -1,6 +1,6 @@
 import pytest
 
-from ada.text import cer, normalize, wer
+from ada.text import cer, clean_text, normalize, wer
 
 
 def test_normalize_strips_punctuation_and_case():
@@ -41,3 +41,11 @@ def test_invisible_chars_do_not_change_cer():
     assert normalize("க்\u200dஷ") == normalize("க்ஷ")
     assert cer(["க்ஷ"], ["க்\u200dஷ"]) == 0.0
     assert normalize("\ufeffஶ்ரீ\u00a0ராம்") == "ஸ்ரீ ராம்"
+
+def test_malayalam_old_chillu_becomes_atomic():
+    # NA + virama + ZWJ is the old spelling of chillu N; dropping only the ZWJ would leave
+    # NA + visible virama, a different letter. ZWNJ after a virama is just dropped.
+    assert clean_text("അവന്‍") == "അവൻ"
+    assert cer(["അവൻ"], ["അവന്‍"]) == 0.0
+    assert clean_text("ര്‍ ള്‍") == "ർ ൾ"
+    assert clean_text("ന്‌") == "ന്"
