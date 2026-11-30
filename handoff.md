@@ -1,5 +1,25 @@
 # Handoff: ada-speech
 
+## 2026-11-30 (laptop)
+
+Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.ai artifact UHADYTuvunfxr1Pe16f24a).
+
+**What changed**
+- Laptop slept 29 Nov 00:03 to 30 Nov 09:41 (charger unplugged + lid closed): night2 evals paused after
+  run 3's fleurs_all_300 and resumed on wake. Run 4 itself finished 21:20 on the 28th and was fully scored.
+- Finding: **run 4 is worse than run 3 on every fixed list** (CER: CV 7.78 vs 7.40, Kathbath unseen 5.98 vs
+  5.48, MILE unseen 5.26 vs 4.90). Run 3's train shares 0 speakers with any unseen list (1 KB and 4 MILE test
+  sentences), so the comparison is fair. Run 4 changed data AND batch (64 x 6,000 vs 16 x 20,000 updates);
+  its dev CER was still falling at the last step, so it is likely under-trained.
+- Run 4b started 09:45: `configs/stt/whisper-base-clean4b-8gb.yaml` (combo4 data, run 3 recipe), chain
+  `C:\ada-data\run4b.ps1` (log `logs/run4b.log`): waits for AC power, heat/battery/slow pauses, export to
+  `models/ada-stt-base-clean4b-ct2`, then fixed-list evals once night2's evals are done. Added to the logon task.
+
+**Open / next**
+- Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
+  while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
+- When run 4b is scored: if it beats run 3, clean data wins and run 5 (noise) builds on 4b; else on run 3.
+
 ## 2026-11-28 (laptop, Day 2)
 
 **What changed**
