@@ -25,3 +25,6 @@
 {"set": "evals\\fleurs_nodigits_all.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 464, "rtf": 0.447, "vad": true, "wer": 33.51, "cer": 10.14, "cer_ci": [8.48, 12.07]}
 {"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 32, "rtf": 0.005, "vad": true, "hallucination_pct": 0.0}
 {"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-combo-ct2", "clips": 32, "rtf": 0.928, "vad": false, "hallucination_pct": 100.0}
+{"set": "evals\\cv_test_500.txt", "model": "base", "clips": 500, "rtf": 0.188, "vad": true, "wer": 84.47, "cer": 29.0, "cer_ci": [27.32, 30.86]}
+{"set": "evals\\kb_unseen_test_500.txt", "model": "base", "clips": 500, "rtf": 0.187, "vad": true, "wer": 93.54, "cer": 32.46, "cer_ci": [30.93, 33.9]}
+{"set": "evals\\kb_known_300.txt", "model": "base", "clips": 300, "rtf": 0.223, "vad": true, "wer": 91.08, "cer": 32.36, "cer_ci": [30.78, 34.18]}
