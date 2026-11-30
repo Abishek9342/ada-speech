@@ -49,6 +49,26 @@ def test_eval_list_roundtrip(tmp_path):
     assert data == split and got == names
 
 
+def test_eval_list_balanced_per_speaker(tmp_path):
+    lists = load("make_eval_lists")
+    split = tmp_path / "test"
+    split.mkdir()
+    # speaker a has 40 clips, b and c have 5 each: a plain sample would be mostly a
+    rows = ([(f"a{i}.flac", "a") for i in range(40)] + [(f"b{i}.flac", "b") for i in range(5)]
+            + [(f"c{i}.flac", "c") for i in range(5)])
+    (split / "metadata.csv").write_text(
+        "file_name,transcription,duration,speaker\n"
+        + "".join(f"{n},ಪದ,1.0,{s}\n" for n, s in rows), encoding="utf-8")
+    names = lists.make_list(split, "12", nodigits=False, seed=1, balanced=True)
+    per = {s: sum(n.startswith(s) for n in names) for s in "abc"}
+    assert per == {"a": 4, "b": 4, "c": 4}
+    # a speaker who runs out leaves the rest to the others
+    names = lists.make_list(split, "20", nodigits=False, seed=1, balanced=True)
+    per = {s: sum(n.startswith(s) for n in names) for s in "abc"}
+    assert per == {"a": 10, "b": 5, "c": 5}
+    assert names == lists.make_list(split, "20", nodigits=False, seed=1, balanced=True)
+
+
 def test_per_source_dev_sample():
     pytest.importorskip("yaml")
     tr = load("train")

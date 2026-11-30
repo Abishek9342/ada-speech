@@ -34,3 +34,4 @@
 {"set": "evals\\fleurs_nodigits_all.txt", "model": "base", "clips": 464, "rtf": 0.479, "vad": true, "wer": 98.72, "cer": 49.76, "cer_ci": [47.08, 52.82]}
 {"set": "evals\\nonspeech.txt", "model": "base", "clips": 32, "rtf": 0.005, "vad": true, "hallucination_pct": 0.0}
 {"set": "evals\\nonspeech.txt", "model": "base", "clips": 32, "rtf": 0.185, "vad": false, "hallucination_pct": 87.5}
+{"set": "evals\\cv_test_500.txt", "model": "small", "clips": 500, "rtf": 0.439, "vad": true, "wer": 65.62, "cer": 17.9, "cer_ci": [16.62, 19.38]}

@@ -13,3 +13,61 @@
   train-00009-of-00033.parquet (10/33)
   train-00010-of-00033.parquet (11/33)
   train-00011-of-00033.parquet (12/33)
+  train-00012-of-00033.parquet (13/33)
+  train-00013-of-00033.parquet (14/33)
+  train-00014-of-00033.parquet (15/33)
+  train-00015-of-00033.parquet (16/33)
+  train-00016-of-00033.parquet (17/33)
+  train-00017-of-00033.parquet (18/33)
+  train-00018-of-00033.parquet (19/33)
+  train-00019-of-00033.parquet (20/33)
+  train-00020-of-00033.parquet (21/33)
+  train-00021-of-00033.parquet (22/33)
+  train-00022-of-00033.parquet (23/33)
+  train-00023-of-00033.parquet (24/33)
+  train-00024-of-00033.parquet (25/33)
+  train-00025-of-00033.parquet (26/33)
+  train-00026-of-00033.parquet (27/33)
+  train-00027-of-00033.parquet (28/33)
+  train-00028-of-00033.parquet (29/33)
+  train-00029-of-00033.parquet (30/33)
+  train-00030-of-00033.parquet (31/33)
+  train-00031-of-00033.parquet (32/33)
+  train-00032-of-00033.parquet (33/33)
+  valid-00000-of-00002.parquet (1/2)
+  valid-00001-of-00002.parquet (2/2)
+Filters removed 2 of 55445 train clips.
+Wrote {'train': 55443, 'test': 5854, 'dev': 6077, 'test-known': 2062} examples to data\stt\kb-kn
+2026-11-30T15:15:04  [kb-kn-prep] exit 0
+2026-11-30T15:15:04  [kb-kn-audit] start: scripts/stt/audit_data.py --data data/stt/kb-kn --language kn
+== Size ==
+train  clips=55443  hours=118.97  unknown_duration=0  median_s=7.36  speakers=43  top_speaker_share=0.112
+dev    clips=6077  hours=13.06  unknown_duration=0  median_s=7.52  speakers=8  top_speaker_share=0.429
+test   clips=5854  hours=13.5  unknown_duration=0  median_s=8.06  speakers=8  top_speaker_share=0.43
+test-known clips=2062  hours=4.76  unknown_duration=0  median_s=7.87  speakers=20  top_speaker_share=0.058
+
+== Train/test leakage ==
+dev_sentences_seen_in_train: 0
+dev_speakers_seen_in_train: 0
+test_sentences_seen_in_train: 0
+test_speakers_seen_in_train: 0
+test-known_sentences_seen_in_train: 0
+test-known_speakers_seen_in_train: 20  (expected)
+test_sentences_seen_in_dev: 0
+test_speakers_seen_in_dev: 0
+test-known_sentences_seen_in_dev: 0
+test-known_speakers_seen_in_dev: 0
+test_clips: 5854
+LEAK CHECK: PASS
+
+== Flags (clip may be counted under several reasons) ==
+[train] 55443 clips, 1 flags
+        1  speaking rate N chars/s vs median N
+[dev] 6077 clips, 1 flags
+        1  speaking rate N chars/s vs median N
+[test] 5854 clips, 0 flags
+[test-known] 2062 clips, 0 flags
+
+Wrote 2 flags to data\stt\kb-kn\audit_flags.csv. Listen to a sample before deciding.
+2026-11-30T15:15:18  [kb-kn-audit] exit 0
+2026-11-30T15:15:18  === KATHBATH KANNADA PREP DONE

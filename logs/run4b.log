@@ -1,2 +1,17 @@
 ﻿2026-11-30T09:45:06  === RUN 4B START (PID 20060)
 2026-11-30T09:45:06  [run4b] training started PID 30344 (configs/stt/whisper-base-clean4b-8gb.yaml)
+    dev: per-source sample cv2-ta=400, kb2-ta=400, mile2-ta=400
+    Baseline WER before fine-tuning: 94.59  CER: 36.10
+    WER before: 94.59  after: 27.56  CER after: 5.51  (best checkpoint: models/ada-stt-base-clean4b\checkpoint-20000)
+    Saved to models\ada-stt-base-clean4b\final. Next: scripts/stt/export_ct2.py to make it CPU-fast.
+2026-11-30T15:17:15  [run4b] training finished OK
+2026-11-30T15:17:46  [run4b-export] exit 0
+    python.exe : W1130 15:17:41.505000 24776 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] 
+    NOTE: Redirects are currently not supported in Windows or MacOs.
+    At C:\ada-data\run4b.ps1:30 char:5
+    +     & $py -X utf8 @pyArgs *> $out
+    +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        + CategoryInfo          : NotSpecified: (W1130 15:17:41....ndows or MacOs.:String) [], RemoteException
+        + FullyQualifiedErrorId : NativeCommandError
+    Exported to models\ada-stt-base-clean4b-ct2 (78 MB, int8).
+    Try it:  ada-stt some_audio.wav --model models\ada-stt-base-clean4b-ct2 --stats
