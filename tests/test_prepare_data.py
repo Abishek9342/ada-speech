@@ -210,3 +210,11 @@ def test_dedupe_removes_test_sentences_from_dev_too():
                              min_seconds=0)
     assert [r[1] for r in out["dev"]] == ["ஐந்து"]
     assert out["test"] == splits["test"]
+
+def test_mile_speaker_ids_for_tamil_and_kannada_names():
+    assert prep._mile_speaker("MILE_0000252_0000170") == "MILE_0000252"
+    # Kannada (OpenSLR 126): the speaker is everything before _UTT_
+    assert prep._mile_speaker("MILE_03_SP_0002_UTT_0000") == "MILE_03_SP_0002"
+    assert prep._mile_speaker("MILE_03_SP_0002_UTT_0001") == "MILE_03_SP_0002"
+    assert prep._mile_speaker("MILE_03_SP_0003_UTT_0000") != prep._mile_speaker(
+        "MILE_03_SP_0002_UTT_0000")

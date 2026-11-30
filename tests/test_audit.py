@@ -11,7 +11,7 @@ def reasons(report):
 
 def test_char_profile_tamil_latin_digits():
     k = char_profile("வணக்கம் hello 42")
-    assert k["tamil"] > 0 and k["latin"] == 5 and k["digit"] == 2
+    assert k["native"] > 0 and k["latin"] == 5 and k["digit"] == 2
 
 
 def test_clean_clip_has_no_flags():
@@ -77,3 +77,23 @@ def test_invisible_chars_are_not_another_script():
     r = audit({"train": [clip("க்\u200dஷ")]})
     assert any("invisible" in x for x in reasons(r))
     assert not any("another script" in x for x in reasons(r))
+
+def test_kannada_script_and_digits():
+    k = char_profile("ಈಗ ಊಟ ೧೨ hi", language="kn")
+    assert k["native"] == 4 and k["digit"] == 2 and k["latin"] == 2 and k["other_script"] == 0
+    # Tamil text audited as Kannada is another script, not native
+    assert char_profile("வணக்கம்", language="kn")["native"] == 0
+
+
+def test_audit_language_flags_wrong_script():
+    kn = [clip("ಈಗ ಊಟ ಘೋಷಣೆ")]
+    assert reasons(audit({"train": kn}, language="kn")) == []
+    flagged = reasons(audit({"train": kn}, language="ta"))
+    assert "mostly non-Tamil letters" in flagged
+
+
+def test_unknown_language_is_rejected():
+    import pytest
+
+    with pytest.raises(ValueError):
+        char_profile("x", language="xx")

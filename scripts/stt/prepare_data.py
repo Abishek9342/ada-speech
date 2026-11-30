@@ -16,7 +16,7 @@ Supported inputs:
   --format fleurs      : a Google FLEURS language folder, e.g. data/ta_in/
                          (contains train/dev/test .tsv and audio/<split>/*.wav;
                          splits whose files are missing are skipped)
-  --format mile        : IISc-MILE Tamil ASR corpus (OpenSLR 127): a folder containing
+  --format mile        : IISc-MILE ASR corpus (Tamil OpenSLR 127, Kannada 126): a folder containing
                          train/ and test/, each with audio_files/*.wav and
                          trans_files/*.txt (same base names). The official test reuses
                          train speakers, so it goes to test-known/; --holdout-speakers
@@ -211,7 +211,14 @@ def _find_split_dir(root: Path, split: str) -> Path | None:
 
 
 def _mile_speaker(stem: str) -> str:
-    """IISc-MILE names files <SOURCE>_<SPEAKER>_<UTTERANCE>, e.g. MILE_0000252_0000170."""
+    """Speaker id from an IISc-MILE file name.
+
+    Tamil (OpenSLR 127): <SOURCE>_<SPEAKER>_<UTTERANCE>, e.g. MILE_0000252_0000170.
+    Kannada (OpenSLR 126): MILE_<NN>_SP_<SPEAKER>_UTT_<UTTERANCE>, e.g. MILE_03_SP_0002_UTT_0000;
+    everything before _UTT_ is the speaker (taking the first two parts would make one speaker).
+    """
+    if "_UTT_" in stem:
+        return stem.split("_UTT_")[0]
     parts = stem.split("_")
     return "_".join(parts[:2]) if len(parts) >= 3 else ""
 
@@ -322,7 +329,7 @@ def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str,
         return rows
 
     if not list(src.glob("train-*.parquet")):
-        raise SystemExit(f"No train-*.parquet in {src} (point --src at the 'tamil' folder).")
+        raise SystemExit(f"No train-*.parquet in {src} (point --src at the language folder, e.g. 'tamil' or 'kannada').")
     train_spk = speakers_of("train-*.parquet")
     valid_spk = set(speakers_of("valid-*.parquet"))
     median = statistics.median(c for c, _ in train_spk.values())
@@ -421,7 +428,7 @@ def main() -> None:
                    help="kathbath/mile: train speakers moved out into dev/test (unseen voices)")
     p.add_argument("--drop-digit-clips", action="store_true",
                    help="train only: drop clips whose transcript contains digits "
-                        "(for the 'numbers as Tamil words' convention)")
+                        "(for the 'numbers as words' convention)")
     p.add_argument("--dedupe-test-sentences", action="store_true",
                    help="train only: drop clips whose sentence also appears in test")
     p.add_argument("--min-seconds", type=float, default=0.0,

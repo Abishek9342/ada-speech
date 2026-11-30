@@ -16,7 +16,20 @@ from pathlib import Path
 
 from ada.text import normalize
 
-TAMIL_BLOCK = (0x0B80, 0x0BFF)
+# Unicode block of each supported language's script (code -> (name, first, last)).
+SCRIPTS = {
+    "ta": ("Tamil", 0x0B80, 0x0BFF),
+    "kn": ("Kannada", 0x0C80, 0x0CFF),
+    "ml": ("Malayalam", 0x0D00, 0x0D7F),
+    "te": ("Telugu", 0x0C00, 0x0C7F),
+}
+
+
+def script_of(language: str) -> tuple[str, int, int]:
+    try:
+        return SCRIPTS[language]
+    except KeyError:
+        raise ValueError(f"unknown language {language!r}; known: {', '.join(SCRIPTS)}") from None
 
 
 @dataclass
@@ -59,17 +72,19 @@ def load_split(folder: Path, split: str) -> list[Clip]:
     return clips
 
 
-def char_profile(text: str) -> Counter:
-    """Count characters by kind: tamil, latin, digit, other_script, punct, space."""
+def char_profile(text: str, language: str = "ta") -> Counter:
+    """Count characters by kind: native (the language's script), latin, digit, other_script,
+    punct, space, invisible. Digits count as digits in any script (e.g. Kannada ೧೨೩)."""
+    _, lo, hi = script_of(language)
     kinds: Counter = Counter()
     for ch in text:
         cp = ord(ch)
-        if TAMIL_BLOCK[0] <= cp <= TAMIL_BLOCK[1]:
-            kinds["tamil"] += 1
+        if ch.isdigit():
+            kinds["digit"] += 1
+        elif lo <= cp <= hi:
+            kinds["native"] += 1
         elif ch.isspace():
             kinds["space"] += 1
-        elif ch.isdigit():
-            kinds["digit"] += 1
         elif ch.isascii() and ch.isalpha():
             kinds["latin"] += 1
         elif unicodedata.category(ch)[0] in ("P", "S"):
@@ -82,7 +97,8 @@ def char_profile(text: str) -> Counter:
 
 
 def audit(clips_by_split: dict[str, list[Clip]], min_s: float = 1.0, max_s: float = 30.0,
-          extra_tests: dict[str, list[Clip]] | None = None) -> Report:
+          extra_tests: dict[str, list[Clip]] | None = None, language: str = "ta") -> Report:
+    script_name = script_of(language)[0]
     report = Report()
 
     for split, clips in clips_by_split.items():
@@ -109,8 +125,8 @@ def audit(clips_by_split: dict[str, list[Clip]], min_s: float = 1.0, max_s: floa
         texts = Counter(normalize(c.text) for c in clips)
         for c in clips:
             norm = normalize(c.text)
-            kinds = char_profile(c.text)
-            letters = kinds["tamil"] + kinds["latin"] + kinds["other_script"]
+            kinds = char_profile(c.text, language)
+            letters = kinds["native"] + kinds["latin"] + kinds["other_script"]
             if not norm:
                 report.flags.append(Flag(c, "empty transcript"))
                 continue
@@ -122,8 +138,8 @@ def audit(clips_by_split: dict[str, list[Clip]], min_s: float = 1.0, max_s: floa
                 rate = len(norm.replace(" ", "")) / c.duration
                 if rate > 3 * med_rate or rate < med_rate / 4:
                     report.flags.append(Flag(c, f"speaking rate {rate:.1f} chars/s vs median {med_rate:.1f}"))
-            if letters and kinds["tamil"] / letters < 0.5:
-                report.flags.append(Flag(c, "mostly non-Tamil letters"))
+            if letters and kinds["native"] / letters < 0.5:
+                report.flags.append(Flag(c, f"mostly non-{script_name} letters"))
             elif kinds["latin"]:
                 report.flags.append(Flag(c, "contains Latin letters (code-switching?)"))
             if kinds["other_script"]:
