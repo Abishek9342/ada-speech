@@ -1,2 +1,5 @@
 ﻿2026-11-30T15:21:55  === KN1 START (PID 44840)
 2026-11-30T15:21:55  [kn1] training started PID 55312 (configs/stt/whisper-base-kn1-8gb.yaml)
+2026-11-30T15:42:58  [kn1] pausing (battery): kill, resume from last checkpoint
+2026-11-30T15:43:18  [kn1] on battery: waiting for the charger
+2026-11-30T15:48:18  [kn1] training started PID 37520 (configs/stt/whisper-base-kn1-8gb.yaml)

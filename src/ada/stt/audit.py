@@ -22,6 +22,7 @@ SCRIPTS = {
     "kn": ("Kannada", 0x0C80, 0x0CFF),
     "ml": ("Malayalam", 0x0D00, 0x0D7F),
     "te": ("Telugu", 0x0C00, 0x0C7F),
+    "en": ("English", 0x0041, 0x007A),   # only its letters count (see char_profile)
 }
 
 
@@ -81,7 +82,7 @@ def char_profile(text: str, language: str = "ta") -> Counter:
         cp = ord(ch)
         if ch.isdigit():
             kinds["digit"] += 1
-        elif lo <= cp <= hi:
+        elif lo <= cp <= hi and (language != "en" or ch.isalpha()):
             kinds["native"] += 1
         elif ch.isspace():
             kinds["space"] += 1

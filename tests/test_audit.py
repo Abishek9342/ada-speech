@@ -97,3 +97,8 @@ def test_unknown_language_is_rejected():
 
     with pytest.raises(ValueError):
         char_profile("x", language="xx")
+
+
+def test_english_letters_are_native_for_en():
+    k = char_profile("Hello, world_1", language="en")
+    assert k["native"] == 10 and k["latin"] == 0 and k["digit"] == 1 and k["punct"] == 2
