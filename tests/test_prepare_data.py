@@ -345,3 +345,14 @@ def test_indicvoices_unseen_valid_becomes_test_valid_and_verbatim_option(tmp_pat
     filtered = prep.apply_filters({"train": [(out / "x.flac", "పది v", "iv_S1")], **splits},
                                   False, True, 0)
     assert all(r[1] != "పది v" for r in filtered["train"])
+
+
+def test_indicvoices_is_reachable_from_the_command_line(tmp_path, monkeypatch):
+    # a merge once dropped the --format choice while keeping the function
+    src, out = tmp_path / "telugu", tmp_path / "out"
+    _iv_train(src)
+    _indicvoices_parquet(src / "valid-00000-of-00001.parquet", [("V1_chunk_1.flac", "S1", "పది", "Female")])
+    monkeypatch.setattr("sys.argv", ["prepare_data.py", "--format", "indicvoices", "--src", str(src),
+                                     "--out", str(out), "--holdout-speakers", "2"])
+    prep.main()
+    assert (out / "test-known" / "metadata.csv").exists() and (out / "dev" / "metadata.csv").exists()

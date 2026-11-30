@@ -585,7 +585,7 @@ def apply_filters(splits: dict[str, list[Row]], drop_digit_clips: bool,
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--format", required=True,
-                   choices=["commonvoice", "fleurs", "mile", "kathbath", "svarah", "csv"])
+                   choices=["commonvoice", "fleurs", "mile", "kathbath", "svarah", "indicvoices", "csv"])
     p.add_argument("--src", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--test-fraction", type=float, default=0.1, help="csv format only")
@@ -623,6 +623,8 @@ def main() -> None:
         splits = from_kathbath(args.src, args.out, args.holdout_speakers, args.holdout_from_valid)
     elif args.format == "svarah":
         splits = from_svarah(args.src, args.out)
+    elif args.format == "indicvoices":
+        splits = from_indicvoices(args.src, args.out, args.holdout_speakers, args.iv_text)
     else:
         splits = from_csv(args.src, args.test_fraction, args.seed)
 
