@@ -73,6 +73,14 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
 - Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
   while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
 - When run 4b is scored: if it beats run 3, clean data wins and run 5 (noise) builds on 4b; else on run 3.
+- English (agent): Svarah downloaded (`C:/ada-data/raw/svarah`, 3 parquet, 1.1 GB) and prepared with new
+  `prepare_data.py --format svarah` to `data/stt/svarah-en/test` (TEST-ONLY): 6,656 clips, 9.61 h, 115 speakers.
+  No speaker column exists (file prefixes are ~2,900 sessions), so speaker = `sv_<native language>_<hash of
+  metadata>` (115 of the published 117; two metadata twins merge); per-speaker metadata in `svarah-en/speakers.csv`
+  (19 native languages, 17 states). Audit PASS: 1,212 clips < 1 s (1,237 one-word replies like "Wow"), 769 with
+  digits, 70 speaking-rate outliers; labels are cased with punctuation (scorer normalizes). FLEURS en re-audited:
+  647 clips, 122 digits, 11 "other script" (accented names like Chişinău), no speaker ids.
+  Lists: `evals/en_svarah_500` (balanced, 115 speakers x 3-5 clips, 0.74 h, 56 digit clips), `evals/en_fleurs_all_300`.
 
 ## 2026-11-28 (laptop, Day 2)
 
