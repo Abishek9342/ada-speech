@@ -12,7 +12,8 @@ time on a laptop CPU. GitHub `Abishek9342/ada-speech`. Read `handoff.md` (top en
 
 ## Layout
 - Raw downloads: `C:\ada-data\raw` (outside the repo). Prepared data: `data/stt/<name>/{train,dev,test}`.
-- Models: `models/` (gitignored). TensorBoard: `models/<run>/runs`. Logs of each day: `logs/DAY<n>_LOG.md`.
+- Models: `models/` (gitignored). TensorBoard: `models/<run>/runs`. Day logs and plans: `docs/logs/`
+  (`DAY<n>_LOG.md`); `logs/` only holds live machine logs written by running scripts.
 - `scripts/stt/`: `prepare_data.py` → `audit_data.py` → `train.py` → `export_ct2.py` → `evaluate.py`.
 
 ## Rules

@@ -116,4 +116,4 @@ stock Whisper and the models above, with the same normalization.
 
 ## Next steps
 
-Follow [LAPTOP_DAY1_PLAN.md](../LAPTOP_DAY1_PLAN.md).
+Follow [LAPTOP_DAY1_PLAN.md](logs/LAPTOP_DAY1_PLAN.md).

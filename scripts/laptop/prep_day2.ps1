@@ -2,7 +2,7 @@
 # Old folders stay untouched (run 3 still reads them through combo3-ta).
 $repo = 'C:\Users\ai_en\Projects\ada-speech'
 $py   = Join-Path $repo '.venv\Scripts\python.exe'
-$log  = Join-Path $repo 'logs\day2_prep.log'
+$log  = Join-Path $repo 'docs\logs\day2_prep.log'
 $runs = Join-Path $repo 'runs'
 Set-Location $repo
 $env:HF_HUB_OFFLINE = '1'

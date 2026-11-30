@@ -87,7 +87,7 @@ function Invoke-Training([string]$name, [string]$config) {
 Write-Log "=== NIGHT2 START (PID $PID)"
 
 # ---------------------------------------------------------------- 1. wait for data prep and a free GPU
-$prepLog = Join-Path $repo 'logs\day2_prep.log'
+$prepLog = Join-Path $repo 'docs\logs\day2_prep.log'
 while (-not ((Test-Path $prepLog) -and ((Get-Content $prepLog -Raw) -match 'DAY 2 PREP DONE'))) {
     # After a Windows restart the prep script is gone: start it again (it rebuilds its folders from scratch).
     $prepRunning = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -match 'prep_day2\.ps1' }

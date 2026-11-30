@@ -23,7 +23,7 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
 ## 2026-11-28 (laptop, Day 2)
 
 **What changed**
-- Full log in `logs/DAY2_LOG.md`; plan and owner decisions in `logs/DAY2_PLAN.md`.
+- Full log in `docs/logs/DAY2_LOG.md`; plan and owner decisions in `docs/logs/DAY2_PLAN.md`.
 - Review file fixes (`142c717`): speaker-balanced splits, label cleaning (no punctuation), leakage report on
   every held-out set, CER checkpoint selection, run manifest, fixed eval lists with CI, non-speech set.
 - Leak gate fixes (`6a0ca97`): dev deduped against test, combined train deduped against combined dev.
@@ -54,7 +54,7 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
 ## 2026-11-27 (laptop, Day 1)
 
 **What changed**
-- Day 1 of `LAPTOP_DAY1_PLAN.md` done; full log with every command and number in `logs/DAY1_LOG.md`.
+- Day 1 of `LAPTOP_DAY1_PLAN.md` done; full log with every command and number in `docs/logs/DAY1_LOG.md`.
 - First model `models/ada-stt-base/final` → `models/ada-stt-base-ct2` (int8, 78 MB). Common Voice only.
   CV test CER 27.4 → **8.5**, FLEURS CER 52.5 → **19.3** (no-digits 16.3). vasista22 (244M): CV 5.2,
   FLEURS no-digits 7.7. ADA runs ~9x faster than real time on the laptop CPU.

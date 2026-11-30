@@ -8,7 +8,7 @@ New-Item -ItemType Directory -Force 'C:\ada-data\night2_state' | Out-Null
 $t = Get-Date -Format 'yyyy-MM-dd HH:mm'
 if (Test-Path (Join-Path $repo '.git\index.lock')) { "$t skipped (git busy)" | Out-File -Append -Encoding utf8 $plog; exit 0 }
 git -C $repo add -u 2>&1 | Out-Null
-git -C $repo add logs evals 2>&1 | Out-Null
+git -C $repo add logs evals docs 2>&1 | Out-Null
 git -C $repo diff --cached --quiet
 if ($LASTEXITCODE -ne 0) {
     git -C $repo commit -q -m "Auto-push $t (training progress)`n`nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>" 2>&1 | Out-Null
