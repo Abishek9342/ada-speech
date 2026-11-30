@@ -439,7 +439,7 @@ IV_TAG = re.compile(r"<[^>]*>|\[[^\]]*\]")
 
 
 def from_indicvoices(src: Path, out: Path, holdout_speakers: int = 16,
-                     text_field: str = "normalized") -> dict[str, list[Row]]:
+                     text_field: str = "normalized", delete_src: bool = False) -> dict[str, list[Row]]:
     """AI4Bharat IndicVoices (Hugging Face parquet): <language>/train-*.parquet and valid-*.parquet.
 
     Same layout and hold-out rule as Kathbath (FLAC bytes written straight into <out>/<split>/,
@@ -452,6 +452,10 @@ def from_indicvoices(src: Path, out: Path, holdout_speakers: int = 16,
     except `<unintelligible>` (and any other <...> / [...] tag): those clips are dropped from
     EVERY split, because their reference is incomplete by definition (a model cannot be scored
     against words nobody could hear). Clips with empty text are dropped too.
+
+    `delete_src`: delete each parquet once all its clips are written to <out> (raw + prepared copy
+    do not fit on disk at once; Malayalam is 41 GB). A crashed run then needs the missing parquet
+    files downloaded again (snapshot_download only fetches what is missing).
     """
     import pyarrow.parquet as pq
 
@@ -497,6 +501,8 @@ def from_indicvoices(src: Path, out: Path, holdout_speakers: int = 16,
                         dst.parent.mkdir(parents=True, exist_ok=True)
                         dst.write_bytes(r["audio_filepath"]["bytes"])
                     rows.setdefault(split, []).append((dst, text, speaker))
+            if delete_src:
+                path.unlink()
         return rows
 
     if not list(src.glob("train-*.parquet")):
@@ -599,6 +605,8 @@ def main() -> None:
                         "clips follow them into dev/test); for languages where every speaker is in valid")
     p.add_argument("--iv-text", choices=["normalized", "verbatim"], default="normalized",
                    help="indicvoices: transcript column (normalized = standard spelling, the dataset's text)")
+    p.add_argument("--delete-src-after-read", action="store_true",
+                   help="indicvoices: delete each source parquet once its clips are written (low disk)")
     p.add_argument("--drop-digit-clips", action="store_true",
                    help="train only: drop clips whose transcript contains digits "
                         "(for the 'numbers as words' convention)")
@@ -624,7 +632,8 @@ def main() -> None:
     elif args.format == "svarah":
         splits = from_svarah(args.src, args.out)
     elif args.format == "indicvoices":
-        splits = from_indicvoices(args.src, args.out, args.holdout_speakers, args.iv_text)
+        splits = from_indicvoices(args.src, args.out, args.holdout_speakers, args.iv_text,
+                                  args.delete_src_after_read)
     else:
         splits = from_csv(args.src, args.test_fraction, args.seed)
 

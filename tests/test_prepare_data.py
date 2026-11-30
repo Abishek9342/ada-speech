@@ -347,6 +347,18 @@ def test_indicvoices_unseen_valid_becomes_test_valid_and_verbatim_option(tmp_pat
     assert all(r[1] != "పది v" for r in filtered["train"])
 
 
+def test_indicvoices_delete_src_after_read(tmp_path):
+    src, out = tmp_path / "malayalam", tmp_path / "out"
+    _iv_train(src)
+    _indicvoices_parquet(src / "valid-00000-of-00001.parquet", [("V1_chunk_1.flac", "S1", "പത്ത്", "Female")])
+    kept = prep.from_indicvoices(src, tmp_path / "kept", holdout_speakers=2)
+    assert len(list(src.glob("*.parquet"))) == 2
+    splits = prep.from_indicvoices(src, out, holdout_speakers=2, delete_src=True)
+    assert not list(src.glob("*.parquet"))
+    assert {k: len(v) for k, v in splits.items()} == {k: len(v) for k, v in kept.items()}
+    assert all(r[0].exists() for rows in splits.values() for r in rows)
+
+
 def test_indicvoices_is_reachable_from_the_command_line(tmp_path, monkeypatch):
     # a merge once dropped the --format choice while keeping the function
     src, out = tmp_path / "telugu", tmp_path / "out"
