@@ -28,7 +28,10 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
   the run 4b chain and night2 finish (the scheduled tasks and scripts use the current path).
 
 **Open / next**
-- Owner OK to delete the old Tamil prep copies + Tamil tar, then extract Kannada and prepare it like Tamil.
+- Old Tamil prep copies + Tamil tar deleted with the owner's OK (C: free 120 GB). `C:\ada-data\extract_mile_kn.ps1`
+  waits for the verified Kannada archives, extracts to `C:\ada-data\raw\mile_kn`, then deletes the archives.
+- Next for Kannada: generalise the Tamil-specific code (script checks in `audit.py`, language codes in configs),
+  get Kathbath kn, prepare + audit, then train with the run 3 / 4b recipe (whichever wins).
 - Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
   while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
 - When run 4b is scored: if it beats run 3, clean data wins and run 5 (noise) builds on 4b; else on run 3.
