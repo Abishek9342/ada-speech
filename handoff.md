@@ -116,6 +116,28 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   Not usable: IndicVoices (CC BY 4.0, 22 Indic languages, English not listed) and Shrutilipi (CC BY 4.0, 12 Indic
   languages, no English); NPTEL2020 (15.7k h, "Creative Commons" YouTube licence of unclear variant, noisy
   auto-subtitle labels, WER 14.5% vs its own clean set); IIT-M English benchmark is CC BY-SA 4.0. Never train on Svarah.
+- TELUGU (30 Nov, parallel plan step 1). Kathbath te (`C:/ada-data/prep_kb_te.ps1`, BelowNormal, log `logs/te_prep.log`):
+  `data/stt/kb-te` LEAK CHECK PASS: train 59,166 / 119.4 h / 68 spk (33 F, 35 M; women hold 41k clips), dev 5,566 /
+  10.8 h / 4F+4M, test 5,941 / 11.5 h / 4F+4M, test-known 2,379 / 5.0 h / 20. Hold-out = 8 of 31 eligible F + 8 of
+  33 M, train loses 22.3 of 141.7 h (16%); filters removed 0 clips. Audit: 5 flags, 0 Latin / digits / other script.
+  Lists `te_kb_unseen_test_500`, `te_kb_known_300` (balanced), `te_fleurs_all_300`, `te_fleurs_nodigits_all` (367).
+  Raw `raw/kathbath/telugu` deleted (`telugu.ok` kept).
+- `--format indicvoices` (`ae89414`, Malayalam can reuse; restored in `32f13a3` after the svarah merge dropped it from
+  the CLI, with a CLI test). Schema: FLAC 16 kHz bytes, `text` (= `normalized`, standard spelling), `verbatim`
+  (pronounced/dialect spelling, differs in ~46% of clips), `unsanitized_*` (noise tags + English glosses), gender
+  Female/Male/Other, speaker_id, scenario (Conversation / Extempore / Read). Choices: label = `normalized` (default;
+  `--iv-text verbatim` exists); clips with any `<tag>` (only `<unintelligible>`, ~1%) dropped from EVERY split (the
+  reference is incomplete). Valid goes to test-known/ if its speakers are in train, else test-valid/ (audit checks it).
+- IndicVoices te (`C:/ada-data/prep_iv_te.ps1`, `--holdout-speakers 32`: median 129 clips/speaker, 16 would be only
+  4.7 h): raw 269,306 train clips / 552.7 h / 1,926 spk (1,058 F, 866 M, 2 Other); valid 3,295 / 6.0 h / 327 spk, 320
+  of them in train -> test-known. `data/stt/iv-te` LEAK CHECK PASS: train 226,395 / 528.3 h / 1,892 spk, dev 1,808 /
+  4.6 h / 16, test 2,105 / 4.9 h / 16 (held 16 F + 15 M + 1 Other), test-known 3,235 / 5.8 h / 327. Dropped 2,685
+  tagged clips; filters removed 36,161 train clips (mostly < 1 s, plus common phrases like "హలో" that occur in test).
+  Audit flags: train 4,952 "repeated transcript" (conversational short phrases) + 483 speaking rate; held-out sets
+  only "very short audio" (dev 91, test 132, test-known 435; test is left as published). Lists `te_iv_unseen_test_500`
+  (balanced), `te_iv_known_300` (balanced). Raw IndicVoices telugu deleted, `raw/indicvoices.lock` released.
+- Telugu READY for the combined model: kb-te 119 h + iv-te 528 h train (~647 h), 6 fixed te lists. No training run yet.
+  Open: IndicVoices is 4x Kathbath and conversational; consider capping iv-te hours per step or per speaker in the mix.
 
 ## 2026-11-28 (laptop, Day 2)
 
