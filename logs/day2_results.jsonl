@@ -30,3 +30,4 @@
 {"set": "evals\\kb_known_300.txt", "model": "base", "clips": 300, "rtf": 0.223, "vad": true, "wer": 91.08, "cer": 32.36, "cer_ci": [30.78, 34.18]}
 {"set": "evals\\mile_unseen_test_500.txt", "model": "base", "clips": 500, "rtf": 0.226, "vad": true, "wer": 87.76, "cer": 33.05, "cer_ci": [30.69, 35.69]}
 {"set": "evals\\mile_known_300.txt", "model": "base", "clips": 300, "rtf": 0.243, "vad": true, "wer": 86.76, "cer": 30.09, "cer_ci": [27.25, 33.04]}
+{"set": "evals\\fleurs_all_300.txt", "model": "base", "clips": 300, "rtf": 0.514, "vad": true, "wer": 108.5, "cer": 54.09, "cer_ci": [49.26, 59.97]}
