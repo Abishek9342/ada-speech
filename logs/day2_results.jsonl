@@ -31,3 +31,6 @@
 {"set": "evals\\mile_unseen_test_500.txt", "model": "base", "clips": 500, "rtf": 0.226, "vad": true, "wer": 87.76, "cer": 33.05, "cer_ci": [30.69, 35.69]}
 {"set": "evals\\mile_known_300.txt", "model": "base", "clips": 300, "rtf": 0.243, "vad": true, "wer": 86.76, "cer": 30.09, "cer_ci": [27.25, 33.04]}
 {"set": "evals\\fleurs_all_300.txt", "model": "base", "clips": 300, "rtf": 0.514, "vad": true, "wer": 108.5, "cer": 54.09, "cer_ci": [49.26, 59.97]}
+{"set": "evals\\fleurs_nodigits_all.txt", "model": "base", "clips": 464, "rtf": 0.479, "vad": true, "wer": 98.72, "cer": 49.76, "cer_ci": [47.08, 52.82]}
+{"set": "evals\\nonspeech.txt", "model": "base", "clips": 32, "rtf": 0.005, "vad": true, "hallucination_pct": 0.0}
+{"set": "evals\\nonspeech.txt", "model": "base", "clips": 32, "rtf": 0.185, "vad": false, "hallucination_pct": 87.5}
