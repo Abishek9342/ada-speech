@@ -51,6 +51,11 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   is kept so the downloader does not restart.
 - Parallel language plan step 1 (strategy doc): FLEURS te/ml/en test sets prepared to `data/stt/fleurs-{te,ml,en}`;
   `audit_data.py --language en` added (ASCII letters = native).
+- Kathbath Telugu + Malayalam download started 16:24 (`C:/ada-data/download_kathbath_te_ml.ps1`, 35 parquet each,
+  17.1 + 16.5 GB, log `raw/kathbath_te_ml_download.log`, `<language>.ok` markers, in the logon task).
+- Svarah (Indian-English test set) verified CC BY 4.0, 9.6 h, 117 speakers; gated: OWNER must accept its terms on
+  Hugging Face before it can download (added to the doc checklist). Test-only.
+- Run 4b fixed-list evals now run beside night2's (no longer queued; RTF re-checked idle later).
 - Kannada run 1 STARTED 15:21 (`configs/stt/whisper-base-kn1-8gb.yaml`, chain `C:/ada-data/run_kn1.ps1`, log
   `logs/kn1.log`, in the logon task): Kathbath kn only, run 3/4b recipe, 12,000 steps (~3.5 epochs), ~1 step/s,
   ETA ~18:45, then export + Kannada fixed lists for kn1, stock base and small (`logs/kn_results.md`).
