@@ -81,6 +81,19 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   digits, 70 speaking-rate outliers; labels are cased with punctuation (scorer normalizes). FLEURS en re-audited:
   647 clips, 122 digits, 11 "other script" (accented names like Chişinău), no speaker ids.
   Lists: `evals/en_svarah_500` (balanced, 115 speakers x 3-5 clips, 0.74 h, 56 digit clips), `evals/en_fleurs_all_300`.
+- Malayalam (agent): `clean_text` maps old-style chillu (consonant + virama + ZWJ) to the atomic chillu
+  (`c414e84`); dropping only the ZWJ turned e.g. chillu N into NA + visible virama (another letter). FLEURS ml
+  test had 107 such spellings in 43 clips. Lists `evals/ml_fleurs_all_300` (300), `ml_fleurs_nodigits_all` (731).
+- Malayalam: Kathbath ml downloaded 16:49 (16.5 GB). Only 17 train speakers and 16 of them are in valid, so the
+  old rule had 1 eligible speaker (1 clip) and could hold out nobody. New `prepare_data.py --holdout-from-valid`
+  (`a61ab36`): valid speakers are eligible, their valid clips follow them into dev/test. Half-per-gender caps it
+  at 8 (5 F + 3 M, the 8 smallest speakers), so `--holdout-speakers 8`; train loses 4,853 clips / 12.8 h (~10%).
+  Script `C:/ada-data/prep_kb_ml.ps1` (BelowNormal, log `logs/ml_prep.log`, marker `logs/ml_prep.done`).
+  `data/stt/kb-ml` LEAK CHECK PASS: train 40,258 / 121.1 h / 9 spk (5 F 80.2 h, 4 M 40.9 h), dev 3,171 / 8.1 h /
+  2F+2M, test 2,565 / 7.3 h / 3F+1M (top speaker 45%), test-known 884 / 2.6 h / 8. Only 6 audit flags (speaking
+  rate). Text clean: 0 invisible chars, 0 old chillu, 0 digits, 0 other script; atomic chillu in 41% of clips.
+  Lists `ml_kb_unseen_test_500` (balanced), `ml_kb_known_300` (balanced). Raw `raw/kathbath/malayalam` deleted
+  (`malayalam.ok` kept). Small Malayalam eval: only 4 unseen test voices, 1 man; IndicVoices ml should widen it.
 
 ## 2026-11-28 (laptop, Day 2)
 
