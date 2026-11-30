@@ -28,6 +28,12 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
   the run 4b chain and night2 finish (the scheduled tasks and scripts use the current path).
 
 **Open / next**
+- 30 Nov 19:30 (Tamil): **run 4b scored, verdict: TIE, run 3 stays best; run 5 builds on run 3.** CER 4b vs 3
+  (95% CI): CV 7.49 vs 7.40, KB unseen 5.64 vs 5.48, KB known 4.97 vs 4.77, MILE unseen 4.98 vs 4.90, MILE known
+  3.71 vs 3.75, FLEURS all 13.70 vs 13.89, FLEURS no-digits 9.97 vs 10.24; WER moves the same way. 4b better on
+  3 of 7, worse on 4, every gap far inside both CIs. Non-speech hallucination 0% with VAD (100% without) for
+  both. Clean data with run 3's recipe changes nothing measurable; run 4 was just under-trained. 4b RTF (0.22 to
+  1.1) is contaminated by parallel evals and training, not comparable.
 - Old Tamil prep copies + Tamil tar deleted with the owner's OK (C: free 120 GB). `C:\ada-data\extract_mile_kn.ps1`
   waits for the verified Kannada archives, extracts to `C:\ada-data\raw\mile_kn`, then deletes the archives.
 - Kannada code done (`5643604`): `audit_data.py --language kn` (script blocks for ta/kn/ml/te in
