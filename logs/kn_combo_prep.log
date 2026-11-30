@@ -1,0 +1,44 @@
+﻿2026-11-30T19:53:28  === COMBO KN START
+2026-11-30T19:53:45  [combo-kn-combine] exit 0
+    dev: 6974  kb-kn=6077  mile-kn=897
+    excluded_test_sentences: 2  kb-kn/train=1  mile-kn/train=1
+    train: 128433  kb-kn=53078  mile-kn=75355
+    excluded_dev_sentences: 1  mile-kn=1
+    Wrote data\stt\combo-kn. Run audit_data.py on it before training.
+2026-11-30T19:54:19  [combo-kn-audit] exit 0
+    == Size ==
+    train  clips=128433  hours=364.38  unknown_duration=0  median_s=9.31  speakers=750  top_speaker_share=0.039
+    dev    clips=6974  hours=16.13  unknown_duration=0  median_s=7.8  speakers=16  top_speaker_share=0.373
+    == Train/test leakage ==
+    dev_sentences_seen_in_train: 0
+    dev_speakers_seen_in_train: 0
+    kb-kn/test_sentences_seen_in_train: 0
+    kb-kn/test_speakers_seen_in_train: 0
+    kb-kn/test-known_sentences_seen_in_train: 0
+    kb-kn/test-known_speakers_seen_in_train: 20  (expected)
+    mile-kn/test_sentences_seen_in_train: 0
+    mile-kn/test_speakers_seen_in_train: 0
+    mile-kn/test-known_sentences_seen_in_train: 0
+    mile-kn/test-known_speakers_seen_in_train: 0  (expected)
+    fleurs-kn/test_sentences_seen_in_train: 0
+    fleurs-kn/test_speakers_seen_in_train: 0
+    kb-kn/test_sentences_seen_in_dev: 0
+    kb-kn/test_speakers_seen_in_dev: 0
+    kb-kn/test-known_sentences_seen_in_dev: 0
+    kb-kn/test-known_speakers_seen_in_dev: 0
+    mile-kn/test_sentences_seen_in_dev: 0
+    mile-kn/test_speakers_seen_in_dev: 0
+    mile-kn/test-known_sentences_seen_in_dev: 0
+    mile-kn/test-known_speakers_seen_in_dev: 0
+    fleurs-kn/test_sentences_seen_in_dev: 0
+    fleurs-kn/test_speakers_seen_in_dev: 0
+    LEAK CHECK: PASS
+    == Flags (clip may be counted under several reasons) ==
+    [train] 128433 clips, 3060 flags
+         2955  transcript repeated Nx in train
+           98  longer than Ns
+            7  speaking rate N chars/s vs median N
+    [dev] 6974 clips, 1 flags
+            1  speaking rate N chars/s vs median N
+    Wrote 3061 flags to data\stt\combo-kn\audit_flags.csv. Listen to a sample before deciding.
+2026-11-30T19:54:19  === COMBO KN DONE

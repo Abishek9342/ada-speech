@@ -141,15 +141,21 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
 
 - KANNADA MILE (agent, 30 Nov): train archive was crawling (~33 KB/s); `download_mile_kn.ps1` now alternates the
   ELDA mirror (bytes checked identical) and the main site, 30 s connect timeout, 30 min per attempt, and skips an
-  archive already extracted (a restart had begun re-downloading the deleted test tar; stray 3 MB partial
-  `raw/mile_kannada_test.tar.gz` left, safe to delete). Main site then gave ~1.9 MB/s: done 18:35, extracted 18:48.
+  archive already extracted (a restart had begun re-downloading the deleted test tar; that 3 MB partial is deleted). Main site then gave ~1.9 MB/s: done 18:35, extracted 18:48.
 - MILE kn prep (`C:/ada-data/prep_mile_kn.ps1`, BelowNormal, log `logs/kn_mile_prep.log`): `data/stt/mile-kn`
   LEAK CHECK PASS: train 75,357 / 250.1 h / 707 spk (filters removed 6,373 of 81,730), dev 897 / 3.1 h / 8,
   test 960 / 3.2 h / 8 (16 held-out train speakers x 120 clips), test-known 21,891 / 72.8 h / 190. NOTE the official
   MILE test speakers are NOT in train (0 shared), so "test-known" is really a second unseen set. Flags: train 2,935
   repeated transcripts, test/test-known ZWNJ only (labels as published; clean_text drops it).
 - MILE kn fixed lists: `evals/kn_mile_unseen_test_500` (balanced, 8 held-out speakers x 62-63) and
-  `evals/kn_mile_known_300` (balanced, 190 official-test speakers x 1-2). Not yet scored (kn1 chain predates them).
+  `evals/kn_mile_known_300` (balanced, 190 official-test speakers x 1-2). Not yet scored (added to `run_kn1.ps1`; a re-run after KN1 DONE scores only them).
+- COMBINED KANNADA `data/stt/combo-kn` (`C:/ada-data/prep_combo_kn.ps1`, log `logs/kn_combo_prep.log`, Tamil combo4
+  options: `--max-per-speaker 5000`, test sentences of kb-kn test + test-known, mile-kn test + test-known, fleurs-kn
+  excluded): train 128,433 / 364.4 h / 750 spk (kb-kn 53,078 after the cap, mile-kn 75,355), dev 6,974 / 16.1 h / 16.
+  Audit LEAK CHECK PASS against all 5 Kannada test dirs (only kb-kn test-known shares speakers, by design).
+- Raw `C:/ada-data/raw/mile_kn` DELETED after prep + PASS (owner OK). `download_mile_kn.ps1` / `extract_mile_kn.ps1`
+  now exit at once when `data/stt/mile-kn/train/metadata.csv` exists (their markers were inside the deleted folder).
+- Kannada READY for training on combo-kn (no run 2 started: lead decides GPU use for the combined model).
 
 ## 2026-11-28 (laptop, Day 2)
 
