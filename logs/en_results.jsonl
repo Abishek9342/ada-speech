@@ -1,0 +1,5 @@
+{"set": "evals\\en_svarah_500.txt", "model": "base", "clips": 500, "rtf": 0.241, "vad": true, "wer": 13.26, "cer": 5.7, "cer_ci": [4.89, 6.54]}
+{"set": "evals\\en_svarah_500.txt", "model": "small", "clips": 500, "rtf": 0.719, "vad": true, "wer": 9.85, "cer": 4.34, "cer_ci": [3.57, 5.22]}
+{"set": "evals\\en_fleurs_all_300.txt", "model": "base", "clips": 300, "rtf": 0.149, "vad": true, "wer": 9.12, "cer": 4.02, "cer_ci": [3.5, 4.6]}
+{"set": "evals\\en_fleurs_all_300.txt", "model": "small", "clips": 300, "rtf": 0.427, "vad": true, "wer": 6.47, "cer": 2.7, "cer_ci": [2.33, 3.08]}
+{"set": "evals\\en_svarah_500.txt", "model": "models/ada-stt-base-combo3-ct2", "clips": 500, "rtf": 0.93, "vad": true, "wer": 101.97, "cer": 102.21, "cer_ci": [100.5, 104.04]}

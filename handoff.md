@@ -94,6 +94,22 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   rate). Text clean: 0 invisible chars, 0 old chillu, 0 digits, 0 other script; atomic chillu in 41% of clips.
   Lists `ml_kb_unseen_test_500` (balanced), `ml_kb_known_300` (balanced). Raw `raw/kathbath/malayalam` deleted
   (`malayalam.ok` kept). Small Malayalam eval: only 4 unseen test voices, 1 man; IndicVoices ml should widen it.
+- English scores (`logs/en_results.md`, CER % [95% CI] / WER %): stock base Svarah 5.70 [4.9-6.5] / 13.3, FLEURS en
+  4.02 [3.5-4.6] / 9.1; small Svarah 4.34 [3.6-5.2] / 9.8, FLEURS en 2.70 [2.3-3.1] / 6.5. Indian accents cost base
+  ~4 WER points over US-read FLEURS. RTF is NOT valid (Kannada training, Telugu/Malayalam prep and other evals shared the CPU).
+- FORGETTING: Tamil run 3 (`ada-stt-base-combo3-ct2`) on en_svarah_500 with `--language en` = CER 102.2 [100.5-104.0],
+  WER 102.0. It ignores the en token and writes English speech phonetically in Tamil script ("Stop processing the
+  payment" -> "ஸ்டோக் பிரசு சிங்தி பெமெண்ட்"). English output is fully lost, so the combined model MUST mix English
+  training data (and keep the language token trained for en), or keep stock Whisper as the English fallback.
+- English training data to mix in (licences checked 30 Nov, suggestion only, nothing downloaded):
+  1) Common Voice English (CC0-1.0; now on Mozilla Data Collective, ~2,750 h validated, ~88 GB mp3; downloaders agree
+     not to identify speakers). Its `accents` column has "India and South Asia (India, Pakistan, Sri Lanka)":
+     152,535 clips / 3,011 speakers in v25. Filter to that accent, keep only up/down-vote clean clips; first choice.
+  2) LibriSpeech (CC BY 4.0) or a slice of it as a small "US read English" anchor so FLEURS en does not drop.
+  3) SPIRE-SIES spontaneous Indian English (CC BY 4.0) has only ~23 h with open transcripts: small, optional.
+  Not usable: IndicVoices (CC BY 4.0, 22 Indic languages, English not listed) and Shrutilipi (CC BY 4.0, 12 Indic
+  languages, no English); NPTEL2020 (15.7k h, "Creative Commons" YouTube licence of unclear variant, noisy
+  auto-subtitle labels, WER 14.5% vs its own clean set); IIT-M English benchmark is CC BY-SA 4.0. Never train on Svarah.
 
 ## 2026-11-28 (laptop, Day 2)
 
