@@ -44,6 +44,13 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   output `data/stt/kb-kn`, in the logon task). Kathbath kn: 59 train speakers (16 F hold 46.7k of 67.4k
   clips), only 6 F not in valid; the old picker held out all 6 (38% of train). Fix `8ba1e4a`: at most half of a
   gender's eligible speakers; Kannada holds out 3 F + 13 M (11.9k clips, 18%). Tamil split unchanged.
+- Disk cleanup (owner OK, 30 Nov): C: free 65 -> 156.6 GB. Deleted Ollama + its models, pip/npm caches, crash
+  dumps, FLEURS tar.gz (already extracted), old installers, Kathbath Tamil + Kannada raw parquet (prepared in
+  kb2-ta / kb-kn; re-download ~10 min from HF), the CV tar.gz in Downloads (extracted copy kept), unused
+  faster-whisper large-v3-turbo / medium / small.en. Kept: MILE Tamil raw, hiberfil. `raw\kathbath\kannada.ok`
+  is kept so the downloader does not restart.
+- Parallel language plan step 1 (strategy doc): FLEURS te/ml/en test sets prepared to `data/stt/fleurs-{te,ml,en}`;
+  `audit_data.py --language en` added (ASCII letters = native).
 - Kannada run 1 STARTED 15:21 (`configs/stt/whisper-base-kn1-8gb.yaml`, chain `C:/ada-data/run_kn1.ps1`, log
   `logs/kn1.log`, in the logon task): Kathbath kn only, run 3/4b recipe, 12,000 steps (~3.5 epochs), ~1 step/s,
   ETA ~18:45, then export + Kannada fixed lists for kn1, stock base and small (`logs/kn_results.md`).

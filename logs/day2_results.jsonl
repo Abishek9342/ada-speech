@@ -38,3 +38,5 @@
 {"set": "evals\\kb_unseen_test_500.txt", "model": "small", "clips": 500, "rtf": 0.469, "vad": true, "wer": 73.71, "cer": 19.08, "cer_ci": [18.16, 19.96]}
 {"set": "evals\\cv_test_500.txt", "model": "models/ada-stt-base-clean4b-ct2", "clips": 500, "rtf": 0.223, "vad": true, "wer": 35.77, "cer": 7.49, "cer_ci": [6.71, 8.3]}
 {"set": "evals\\kb_known_300.txt", "model": "small", "clips": 300, "rtf": 0.748, "vad": true, "wer": 71.94, "cer": 18.53, "cer_ci": [17.61, 19.49]}
+{"set": "evals\\kb_unseen_test_500.txt", "model": "models/ada-stt-base-clean4b-ct2", "clips": 500, "rtf": 0.233, "vad": true, "wer": 29.63, "cer": 5.64, "cer_ci": [5.18, 6.04]}
+{"set": "evals\\kb_known_300.txt", "model": "models/ada-stt-base-clean4b-ct2", "clips": 300, "rtf": 0.266, "vad": true, "wer": 27.91, "cer": 4.97, "cer_ci": [4.51, 5.46]}
