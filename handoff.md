@@ -39,6 +39,11 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
 - Kathbath Kannada download started 12:19 (`C:\ada-data\download_kathbath_kn.ps1`, 35 parquet / 17.4 GB into
   `C:\ada-data\raw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; in the logon task).
 aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; in the logon task).
+- Kathbath Kannada downloaded 12:30 (35 files, 17.4 GB). Prep + audit running 14:43
+  (`C:\ada-data\prep_kb_kn.ps1`, below-normal priority, log `logs/kn_prep.log`, marker `logs/kn_prep.done`,
+  output `data/stt/kb-kn`, in the logon task). Kathbath kn: 59 train speakers (16 F hold 46.7k of 67.4k
+  clips), only 6 F not in valid; the old picker held out all 6 (38% of train). Fix `8ba1e4a`: at most half of a
+  gender's eligible speakers; Kannada holds out 3 F + 13 M (11.9k clips, 18%). Tamil split unchanged.
 - Run 4b dev CER (combo4 dev): 9.63 @2000, 7.80 @4000, 7.29 @6000.
 - Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
   while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
