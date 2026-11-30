@@ -70,11 +70,14 @@ def _kathbath_parquet(path, rows):
 
 def test_kathbath_holds_out_unseen_speakers_and_keeps_valid_as_known(tmp_path):
     src, out = tmp_path / "tamil", tmp_path / "out"
-    # speaker 1 is also in valid (must stay in train); 2, 5 (F) and 3, 6 (M) are the held-out
-    # candidates (1 clip each = the median); 4 has 3 clips (far from the median).
-    gender = {1: "Female", 2: "Female", 5: "Female", 3: "Male", 6: "Male", 4: "Male"}
+    # speaker 1 is also in valid (must stay in train); eligible: 2, 5, 7, 8 (F) and 3, 6, 9 (M)
+    # with 1 clip each (= the median), 4 (M) with 3 clips (far from the median). At most half of
+    # each gender's eligible speakers are held out: 2, 5 (F) and 3, 6 (M).
+    gender = {1: "Female", 2: "Female", 5: "Female", 7: "Female", 8: "Female",
+              3: "Male", 6: "Male", 9: "Male", 4: "Male"}
     clips = [(1, "ஒன்று"), (1, "இரண்டு"), (2, "மூன்று"), (3, "நான்கு"), (5, "பத்து"),
-             (6, "பதினொன்று"), (4, "ஐந்து"), (4, "ஆறு"), (4, "ஏழு")]
+             (6, "பதினொன்று"), (4, "ஐந்து"), (4, "ஆறு"), (4, "ஏழு"),
+             (7, "நூறு"), (8, "ஆயிரம்"), (9, "கோடி")]
     _kathbath_parquet(src / "train-00000-of-00001.parquet",
                       [(f"c{i}.m4a", spk, text, gender[spk]) for i, (spk, text) in enumerate(clips)])
     _kathbath_parquet(src / "valid-00000-of-00001.parquet", [("v.m4a", 1, "எட்டு", "Female")])
@@ -84,11 +87,26 @@ def test_kathbath_holds_out_unseen_speakers_and_keeps_valid_as_known(tmp_path):
     # both splits get both genders (the old i % 2 put all women in dev and all men in test)
     assert {gender[int(s[3:])] for s in dev} == {"Female", "Male"}
     assert {gender[int(s[3:])] for s in test} == {"Female", "Male"}
-    assert {r[2] for r in splits["train"]} == {"kb_1", "kb_4"}   # unseen voices held out
+    assert {r[2] for r in splits["train"]} == {"kb_1", "kb_4", "kb_7", "kb_8", "kb_9"}
     assert [r[0].name for r in splits["test-known"]] == ["v.flac"]
     assert (out / "test-known" / "v.flac").exists()
     counts = {s: prep._write_split(rows, out / s, None) for s, rows in splits.items()}
-    assert counts == {"train": 5, "dev": 2, "test": 2, "test-known": 1}
+    assert counts == {"train": 8, "dev": 2, "test": 2, "test-known": 1}
+
+
+def test_kathbath_holds_out_at_most_half_of_a_gender(tmp_path):
+    # Kannada case: few eligible women. 2 eligible women -> only 1 held out; men fill the rest.
+    src = tmp_path / "kannada"
+    gender = {1: "Female", 2: "Female", 3: "Male", 4: "Male", 5: "Male", 6: "Male", 7: "Male"}
+    words = ["ಒಂದು", "ಎರಡು", "ಮೂರು", "ನಾಲ್ಕು", "ಐದು", "ಆರು", "ಏಳು"]
+    _kathbath_parquet(src / "train-00000-of-00001.parquet",
+                      [(f"c{s}.m4a", s, words[s - 1], gender[s]) for s in gender])
+    _kathbath_parquet(src / "valid-00000-of-00001.parquet", [("v.m4a", 9, "ಎಂಟು", "Female")])
+    splits = prep.from_kathbath(src, tmp_path / "out", holdout_speakers=4)
+    held = {r[2] for r in splits["dev"] + splits["test"]}
+    assert len(held) == 3   # 1 of 2 women + 2 of 5 men (half, rounded down, per gender)
+    assert sum(gender[int(s[3:])] == "Female" for s in held) == 1
+    assert sum(gender[int(s[3:])] == "Female" for s in {r[2] for r in splits["train"]}) == 1
 
 
 def test_kathbath_refuses_repeated_file_names(tmp_path):

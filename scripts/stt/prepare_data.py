@@ -338,8 +338,11 @@ def from_kathbath(src: Path, out: Path, holdout_speakers: int = 16) -> dict[str,
     by_gender: dict[str, list[str]] = {}
     for s in candidates:
         by_gender.setdefault(train_spk[s][1], []).append(s)
+    # At most half of a gender's eligible speakers are held out, so train keeps that gender's
+    # voices (Kannada has only 6 eligible women holding 20k of 67k train clips; taking all 6
+    # moved 38% of train into dev/test). Freed slots go to the other gender.
     held: list[str] = []
-    queues = [by_gender[g] for g in sorted(by_gender)]
+    queues = [by_gender[g][: len(by_gender[g]) // 2] for g in sorted(by_gender)]
     while len(held) < holdout_speakers and any(queues):
         for q in queues:
             if q and len(held) < holdout_speakers:
