@@ -44,6 +44,12 @@ aw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; i
   output `data/stt/kb-kn`, in the logon task). Kathbath kn: 59 train speakers (16 F hold 46.7k of 67.4k
   clips), only 6 F not in valid; the old picker held out all 6 (38% of train). Fix `8ba1e4a`: at most half of a
   gender's eligible speakers; Kannada holds out 3 F + 13 M (11.9k clips, 18%). Tamil split unchanged.
+- Kannada run 1 STARTED 15:21 (`configs/stt/whisper-base-kn1-8gb.yaml`, chain `C:/ada-data/run_kn1.ps1`, log
+  `logs/kn1.log`, in the logon task): Kathbath kn only, run 3/4b recipe, 12,000 steps (~3.5 epochs), ~1 step/s,
+  ETA ~18:45, then export + Kannada fixed lists for kn1, stock base and small (`logs/kn_results.md`).
+- Kannada fixed lists in `evals/kn_*` (FLEURS kn_in test prepared to `data/stt/fleurs-kn`, 838 clips, 673
+  without digits). `make_eval_lists.py` got a `:balanced` flag (equal clips per speaker): kn_kb_unseen_test_500
+  = 62-63 clips from each of 8 speakers (only 1 woman; MILE kn lists will add gender balance).
 - Kathbath Kannada prep DONE 15:15, LEAK CHECK PASS: train 55,443 clips / 119.0 h / 43 speakers, dev 6,077 /
   13.1 h / 8, test 5,854 / 13.5 h / 8, test-known 2,062 / 4.8 h / 20. Only 2 audit flags. One woman holds ~43%
   of dev and of test: cap clips per speaker when drawing the fixed Kannada eval lists.

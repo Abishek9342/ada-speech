@@ -1,0 +1,40 @@
+# ADA-STT base, Kannada run 1 (2026-11-30): Kathbath Kannada only (IISc-MILE Kannada is still downloading).
+# Why: GPU idle until MILE arrives; this checks the Tamil recipe transfers to Kannada and gives a first
+# Kannada number against stock Whisper. Recipe = run 3 / run 4b (identical optimisation settings), except:
+#   * max_steps 12,000 (not 20,000): train is 55k clips, so 12k x 16 = ~3.5 epochs (Tamil combo4 ~1.6 at 20k);
+#     dev CER picks the best checkpoint anyway.
+#   * eval/save every 1,000 steps; 800 dev clips (single source, one woman holds 43% of dev).
+# Data: data/stt/kb-kn (prepare_data.py --format kathbath --holdout-speakers 16, audit --language kn: PASS).
+
+base_model: openai/whisper-base
+language: kannada
+task: transcribe
+data_dir: data/stt/kb-kn
+output_dir: models/ada-stt-base-kn1
+eval_per_source: 800
+metric_for_best_model: cer
+
+spec_augment:                 # same as Tamil runs 2-4b
+  mask_time_prob: 0.05
+  mask_time_length: 10
+  mask_feature_prob: 0.05
+  mask_feature_length: 10
+
+per_device_train_batch_size: 16
+per_device_eval_batch_size: 16
+gradient_accumulation_steps: 1
+gradient_checkpointing: true
+bf16: true
+fp16: false
+
+learning_rate: 2.5e-5
+warmup_steps: 1000
+max_steps: 12000
+eval_steps: 1000
+save_steps: 1000
+save_total_limit: 2
+logging_steps: 50
+generation_max_length: 225
+max_audio_seconds: 30
+dataloader_num_workers: 0
+seed: 42

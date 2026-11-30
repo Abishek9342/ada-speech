@@ -35,3 +35,4 @@
 {"set": "evals\\nonspeech.txt", "model": "base", "clips": 32, "rtf": 0.005, "vad": true, "hallucination_pct": 0.0}
 {"set": "evals\\nonspeech.txt", "model": "base", "clips": 32, "rtf": 0.185, "vad": false, "hallucination_pct": 87.5}
 {"set": "evals\\cv_test_500.txt", "model": "small", "clips": 500, "rtf": 0.439, "vad": true, "wer": 65.62, "cer": 17.9, "cer_ci": [16.62, 19.38]}
+{"set": "evals\\kb_unseen_test_500.txt", "model": "small", "clips": 500, "rtf": 0.469, "vad": true, "wer": 73.71, "cer": 19.08, "cer_ci": [18.16, 19.96]}
