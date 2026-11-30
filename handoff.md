@@ -30,8 +30,15 @@ Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.a
 **Open / next**
 - Old Tamil prep copies + Tamil tar deleted with the owner's OK (C: free 120 GB). `C:\ada-data\extract_mile_kn.ps1`
   waits for the verified Kannada archives, extracts to `C:\ada-data\raw\mile_kn`, then deletes the archives.
-- Next for Kannada: generalise the Tamil-specific code (script checks in `audit.py`, language codes in configs),
-  get Kathbath kn, prepare + audit, then train with the run 3 / 4b recipe (whichever wins).
+- Kannada code done (`5643604`): `audit_data.py --language kn` (script blocks for ta/kn/ml/te in
+  `ada.stt.audit.SCRIPTS`), and `_mile_speaker` reads Kannada names `MILE_03_SP_0002_UTT_0000` (the old parser
+  made every clip one speaker). Kannada MILE test extracted: 21,891 clips, 190 speakers x ~120 clips. Its transcripts are pure Kannada script (0 Latin,
+  0 digits); 10,291 clips carry ZWNJ, which `clean_text` already drops from labels.
+  Next: wait for train archive, get Kathbath kn, prepare + audit (`--language kn`), config with `language: kn`,
+  train with the run 3 / 4b recipe (whichever wins).
+- Kathbath Kannada download started 12:19 (`C:da-data\download_kathbath_kn.ps1`, 35 parquet / 17.4 GB into
+  `C:da-dataaw\kathbath\kannada`, log `raw\kathbath_kn_download.log`, writes `kannada.ok`; in the logon task).
+- Run 4b dev CER (combo4 dev): 9.63 @2000, 7.80 @4000, 7.29 @6000.
 - Night2 evals still running (combo3 rest, run 2, stock base + small, run 1, vasista22); their RTF is measured
   while run 4b trains, so re-check RTF of the comparison models later on an idle machine.
 - When run 4b is scored: if it beats run 3, clean data wins and run 5 (noise) builds on 4b; else on run 3.
