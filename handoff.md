@@ -1,5 +1,42 @@
 # Handoff: ada-speech
 
+## 2026-12-01 (laptop, morning stop)
+
+Owner stopped all agents at 09:15 to save weekly credits (company work). Only Kannada run 1's chain is left running.
+Full overnight table: `docs/STATUS.md` (last status-agent update 30 Nov 21:15) and the strategy doc's
+"Progress by language (live)" table.
+
+**Results**
+- Tamil: run 4b TIES run 3 on all 7 fixed lists (inside CIs); **run 3 stays best**; run 5 (noise / non-speech)
+  builds on run 3. Release bar: run 3 beats stock small on 6 of 6 scored lists, FLEURS no-digits 10.24, non-speech
+  0% with VAD; stock small FLEURS no-digits + non-speech and idle-machine RTF still unscored.
+- Kannada: run 1 (Kathbath only) trained, dev CER 6.41 at step 12,000, exported `models/ada-stt-base-kn1-ct2`.
+  Its fixed-list scoring (kn lists + stock base/small) is running now via `C:/ada-data/run_kn1.ps1`
+  (log `logs/kn1.log`, results `logs/kn_results.md`). MILE kn prepared (250 h, 707 spk) and `combo-kn` built
+  (364 h, 750 spk, leak PASS): Kannada is ready for run 2 / the combined model.
+- Telugu: `kb-te` (119 h) + `iv-te` (528 h) prepared, leak PASS, 6 balanced lists. Ready.
+- Malayalam: `kb-ml` (121 h, only 9 train speakers, `--holdout-from-valid`) ready. **`iv-ml` is INCOMPLETE**: the
+  prep was stopped at 09:15 while writing metadata; raw IndicVoices ml was already deleted by
+  `--delete-src-after-read`. To finish: delete `data/stt/iv-ml`, re-download IndicVoices malayalam (41 GB, HF),
+  rerun `C:/ada-data/prep_iv_ml.ps1`.
+- English: Svarah test set (9.6 h, 115 spk) + lists; stock small 4.34 CER on Indian English. **Tamil run 3 has
+  lost English completely** (CER 102): the combined model needs English training data (proposal: Common Voice en,
+  India/South Asia accent, CC0; owner downloads it from Mozilla Data Collective).
+
+**Stopped / changed**
+- Stopped: all 6 agents, night2 (old-model Tamil evals: stock small no-digits + non-speech, run 1, vasista22
+  unscored), Malayalam IndicVoices prep.
+- Scheduled Task "ADA git push" disabled (since 30 Nov 16:35). "ADA night2 resume" now has ONE action
+  (`run_kn1.ps1`); remove it after Kannada run 1's scoring ends
+  (`Unregister-ScheduledTask -TaskName 'ADA night2 resume'`). Windows Update paused until 2026-12-05.
+- C: free 48.9 GB.
+
+**Open decisions (owner)**
+1. Next GPU run: combined South Indian model (recommended) vs Kannada run 2 vs Tamil run 5.
+2. Mix caps for the combined set (IndicVoices is 4x Kathbath for Telugu; cap clips per speaker and balance hours).
+3. English training data (Common Voice en Indian accent) download.
+4. SPRING-INX Malayalam access request.
+
 ## 2026-11-30 (laptop)
 
 Strategy doc (single source of truth): "ADA Strategy and Decision Log" (claude.ai artifact UHADYTuvunfxr1Pe16f24a).

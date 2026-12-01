@@ -48,3 +48,8 @@
 {"set": "evals\\fleurs_nodigits_all.txt", "model": "models/ada-stt-base-clean4b-ct2", "clips": 464, "rtf": 0.924, "vad": true, "wer": 32.31, "cer": 9.97, "cer_ci": [8.29, 11.85]}
 {"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-clean4b-ct2", "clips": 32, "rtf": 0.009, "vad": true, "hallucination_pct": 0.0}
 {"set": "evals\\nonspeech.txt", "model": "models/ada-stt-base-clean4b-ct2", "clips": 32, "rtf": 0.184, "vad": false, "hallucination_pct": 100.0}
+{"set": "evals\\fleurs_all_300.txt", "model": "small", "clips": 300, "rtf": 2.031, "vad": true, "wer": 74.72, "cer": 30.87, "cer_ci": [27.91, 33.89]}
+{"set": "evals\\fleurs_nodigits_all.txt", "model": "small", "clips": 464, "rtf": 1.135, "vad": true, "wer": 75.57, "cer": 28.51, "cer_ci": [26.19, 30.76]}
+{"set": "evals\\nonspeech.txt", "model": "small", "clips": 32, "rtf": 0.006, "vad": true, "hallucination_pct": 0.0}
+{"set": "evals\\nonspeech.txt", "model": "small", "clips": 32, "rtf": 0.167, "vad": false, "hallucination_pct": 100.0}
+{"set": "evals\\cv_test_500.txt", "model": "models/ada-stt-base-ct2", "clips": 500, "rtf": 0.12, "vad": true, "wer": 47.06, "cer": 10.22, "cer_ci": [9.37, 11.13]}

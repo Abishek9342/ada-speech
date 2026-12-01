@@ -3,3 +3,18 @@
 2026-11-30T15:42:58  [kn1] pausing (battery): kill, resume from last checkpoint
 2026-11-30T15:43:18  [kn1] on battery: waiting for the charger
 2026-11-30T15:48:18  [kn1] training started PID 37520 (configs/stt/whisper-base-kn1-8gb.yaml)
+    dev: per-source sample =800
+    Baseline WER before fine-tuning: 188.14  CER: 129.54
+    WER before: 188.14  after: 29.99  CER after: 6.41  (best checkpoint: models/ada-stt-base-kn1\checkpoint-12000)
+    Saved to models\ada-stt-base-kn1\final. Next: scripts/stt/export_ct2.py to make it CPU-fast.
+2026-11-30T20:33:42  [kn1] training finished OK
+2026-11-30T20:34:29  [kn1-export] exit 0
+    python.exe : W1130 20:34:18.117000 62128 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] 
+    NOTE: Redirects are currently not supported in Windows or MacOs.
+    At C:\ada-data\run_kn1.ps1:28 char:5
+    +     & $py -X utf8 @pyArgs *> $out
+    +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        + CategoryInfo          : NotSpecified: (W1130 20:34:18....ndows or MacOs.:String) [], RemoteException
+        + FullyQualifiedErrorId : NativeCommandError
+    Exported to models\ada-stt-base-kn1-ct2 (78 MB, int8).
+    Try it:  ada-stt some_audio.wav --model models\ada-stt-base-kn1-ct2 --stats
