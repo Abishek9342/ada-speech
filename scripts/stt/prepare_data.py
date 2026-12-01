@@ -388,6 +388,22 @@ SVARAH_META = ["gender", "age-group", "primary_language", "native_place_state",
                "native_place_district", "highest_qualification", "job_category", "occupation_domain"]
 
 
+def from_librispeech(src: Path) -> dict[str, list[Row]]:
+    """OpenSLR 12 LibriSpeech (CC BY 4.0), e.g. train-clean-100: <spk>/<chapter>/<spk>-<ch>-<n>.flac
+    plus <spk>-<ch>.trans.txt ('<id> UPPER CASE TEXT'). Train only (an English anchor for a mixed
+    model; English is scored on Svarah and FLEURS en). Labels are lowercased."""
+    rows: list[Row] = []
+    for trans in sorted(src.rglob("*.trans.txt")):
+        for line in trans.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            utt, _, text = line.partition(" ")
+            rows.append((trans.parent / f"{utt}.flac", text.lower(), f"ls_{utt.split('-')[0]}"))
+    if not rows:
+        raise SystemExit(f"No *.trans.txt under {src}.")
+    return {"train": rows}
+
+
 def from_svarah(src: Path, out: Path) -> dict[str, list[Row]]:
     """AI4Bharat Svarah (parquet, test only). Never train on it: everything goes to test/.
 
@@ -599,7 +615,8 @@ def apply_filters(splits: dict[str, list[Row]], drop_digit_clips: bool,
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--format", required=True,
-                   choices=["commonvoice", "fleurs", "mile", "kathbath", "svarah", "indicvoices", "csv"])
+                   choices=["commonvoice", "fleurs", "mile", "kathbath", "svarah", "indicvoices",
+                            "librispeech", "csv"])
     p.add_argument("--src", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--test-fraction", type=float, default=0.1, help="csv format only")
@@ -641,6 +658,8 @@ def main() -> None:
         splits = from_mile(args.src, args.holdout_speakers)
     elif args.format == "kathbath":
         splits = from_kathbath(args.src, args.out, args.holdout_speakers, args.holdout_from_valid)
+    elif args.format == "librispeech":
+        splits = from_librispeech(args.src)
     elif args.format == "svarah":
         splits = from_svarah(args.src, args.out)
     elif args.format == "indicvoices":

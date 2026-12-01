@@ -1,0 +1,41 @@
+# ADA-STT base, run 4c (2026-12-01): continue run 4b (dev CER still falling at 20k steps) and mix in
+# ~10% English (LibriSpeech train-clean-100) so the model stops forgetting English (run 3/4b Svarah CER 102).
+# Data: data/stt/tamen4c = combine_data.py --sources combo4 sources (cv2-ta kb2-ta mile2-ta) + libri-en
+#       --max-per-speaker for libri-en only (see C:\ada-data\run4c.ps1). English clips get the <|en|> token.
+# Checkpoints are picked on the Tamil dev only (libri-en has no dev); English is scored on Svarah / FLEURS en.
+# Fallback: if 4c is not at least as good as 4b on every Tamil list, run 4b ships.
+
+base_model: models/ada-stt-base-clean4b/final
+language: tamil
+task: transcribe
+source_languages:
+  libri-en: english
+data_dir: data/stt/tamen4c
+output_dir: models/ada-stt-base-tamen4c
+eval_per_source: 400
+metric_for_best_model: cer
+
+spec_augment:
+  mask_time_prob: 0.05
+  mask_time_length: 10
+  mask_feature_prob: 0.05
+  mask_feature_length: 10
+
+per_device_train_batch_size: 16
+per_device_eval_batch_size: 16
+gradient_accumulation_steps: 1
+gradient_checkpointing: true
+bf16: true
+fp16: false
+
+learning_rate: 1.5e-5         # lower than 4b's 2.5e-5: this continues an already-trained model
+warmup_steps: 500
+max_steps: 16000
+eval_steps: 2000
+save_steps: 2000
+save_total_limit: 2
+logging_steps: 50
+generation_max_length: 225
+max_audio_seconds: 30
+dataloader_num_workers: 0
+seed: 42

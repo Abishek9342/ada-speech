@@ -10,10 +10,12 @@ Quick smoke test before a long run (a few minutes, catches setup errors):
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import math
 import os
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -177,9 +179,11 @@ def main() -> None:
             rows = sample_per_source(rows, per_source, cfg["seed"])
             print(f"{split}: per-source sample " + ", ".join(
                 f"{s}={n}" for s, n in sorted(count_sources(rows).items())))
+        langs = cfg.get("source_languages") or {}
         return Dataset.from_dict({
             "audio": [str(folder / r["file_name"]) for r in rows],
             "transcription": [r["transcription"] for r in rows],
+            "language": [langs.get(source_of(r["file_name"]), cfg["language"]) for r in rows],
             "duration": [float(r["duration"]) if r.get("duration") else None for r in rows],
         })
 
@@ -201,11 +205,20 @@ def main() -> None:
     max_label_tokens = cfg["generation_max_length"]
 
     # Only the text column is touched here, so no audio is decoded and nothing large is cached.
+    # Mixed-language sets (config `source_languages: {<source folder>: <language>}`): each clip gets
+    # its own language token, so English clips teach '<|en|> english text', not Tamil.
+    tokenizers = {}
+    for lang in {cfg["language"], *(cfg.get("source_languages") or {}).values()}:
+        tok = processor.tokenizer if lang == cfg["language"] else copy.deepcopy(processor.tokenizer)
+        tok.set_prefix_tokens(language=lang, task=cfg["task"])
+        tokenizers[lang] = tok
     ds = ds.map(
-        lambda text: {"labels": processor.tokenizer(text).input_ids},
-        input_columns=["transcription"],
+        lambda text, lang: {"labels": tokenizers[lang](text).input_ids},
+        input_columns=["transcription", "language"],
         desc="tokenizing transcripts",
     )
+    print("train languages: " + ", ".join(
+        f"{k}={v}" for k, v in sorted(Counter(ds["train"]["language"]).items())))
     ds = ds.filter(lambda labels: len(labels) <= max_label_tokens, input_columns=["labels"])
     if "duration" in ds["train"].column_names:
         # Unknown durations (None/NaN) are kept; the feature extractor truncates at 30 s.

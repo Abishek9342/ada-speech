@@ -46,7 +46,8 @@ def cap_per_speaker(rows: list[dict[str, str]], cap: int, seed: int) -> list[dic
 
 
 def combine(sources: list[Path], out: Path, max_per_speaker: int | None, seed: int,
-            exclude_from: list[Path] | None = None) -> dict:
+            exclude_from: list[Path] | None = None,
+            train_caps: dict[str, int] | None = None) -> dict:
     from ada.text import normalize
 
     banned = {normalize(r["transcription"]) for d in (exclude_from or []) for r in read_rows(d)}
@@ -75,6 +76,10 @@ def combine(sources: list[Path], out: Path, max_per_speaker: int | None, seed: i
                     counts.setdefault("excluded_dev_sentences", {})[src.name] = before - len(rows)
             if split == "train" and max_per_speaker:
                 rows = cap_per_speaker(rows, max_per_speaker, seed)
+            if split == "train" and src.name in (train_caps or {}):
+                n = train_caps[src.name]
+                if len(rows) > n:
+                    rows = random.Random(seed).sample(rows, n)
             rel = Path(os.path.relpath(folder, dst))
             for r in rows:
                 rows_out.append({**r, "file_name": (rel / r["file_name"]).as_posix()})
@@ -98,9 +103,16 @@ def main() -> None:
     p.add_argument("--max-per-speaker", type=int, default=None)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--exclude-sentences-of", nargs="*", type=Path, default=[])
+    p.add_argument("--train-cap", nargs="*", default=[], metavar="SOURCE=N",
+                   help="seeded random sample of at most N train clips from that source folder name "
+                        "(e.g. libri-en=22000 to keep English at ~10%% of a Tamil mix)")
     args = p.parse_args()
+    try:
+        caps = {k: int(v) for k, v in (c.split("=", 1) for c in args.train_cap)}
+    except ValueError:
+        raise SystemExit("--train-cap entries must look like SOURCE=N") from None
     counts = combine(args.sources, args.out, args.max_per_speaker, args.seed,
-                     args.exclude_sentences_of)
+                     args.exclude_sentences_of, caps)
     for split, per_src in counts.items():
         print(f"{split}: {sum(per_src.values())}  " + "  ".join(f"{k}={v}" for k, v in per_src.items()))
     print(f"Wrote {args.out}. Run audit_data.py on it before training.")
