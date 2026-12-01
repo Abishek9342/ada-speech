@@ -42,6 +42,12 @@
   Tamil lists + Svarah/FLEURS en (4c and 4b) -> idle speed benchmark (`benchmark_speed.py`, 4 threads, p50/p95
   latency, memory, 3-min long-audio CER) -> `logs/run4c_results.md`. Ship 4c only if it is at least as good as 4b
   on every Tamil list; otherwise 4b.
+- Evaluation upgraded from the owner's links (HF audio course, AssemblyAI, Soniox), commit 86b1c89:
+  evaluate.py now reports sub/del/ins rates (ins = hallucination, del = dropped speech), per-speaker CER
+  (median, p90, max), CER by gender (Kathbath), and a paired bootstrap of every model against the first one
+  on the same clips. 4c evals run 4b first, so each list says whether 4c is really better. Smoke test, 40 KB
+  clips: 4b vs run 3 = -0.03 points [-0.57, +0.47], no real difference. Still missing (need real data): a
+  Tamil-English code-switch test set and a phone-call test set (CRM), and a missed-entity check (names, numbers).
 - Open: model card speed line needs the idle benchmark; MILE licence to confirm; quant check (float32 vs int8)
   still running (`logs/quant_check.log`); nothing pushed since 42ec6fa.
 
