@@ -63,6 +63,7 @@ validation; "known" lists hold new sentences from speakers that are in training.
 | IISc-MILE, unseen speakers (500) | **4.98** [4.5-5.4] | 19.77 | 33.05 |
 | IISc-MILE, known speakers (300) | **3.71** [3.1-4.4] | 19.75 | 30.09 |
 | FLEURS ta, all (300) | **13.70** [11.2-16.7] | 30.87 | 54.09 |
+| FLEURS ta, all, reference digits spelled out as Tamil words (300) | **11.24** [9.0-14.1] | (scoring) | |
 | FLEURS ta, no digit clips (all 673) | **9.97** [8.3-11.8] | 28.51 | 49.76 |
 | Non-speech clips, VAD on: share with any text | **0%** | 0% | 0% |
 

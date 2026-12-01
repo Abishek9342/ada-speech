@@ -1,5 +1,50 @@
 # Handoff: ada-speech
 
+## 2026-12-01 (laptop, afternoon: Tamil release audit, launch target Mon 7 Dec)
+
+**What changed**
+- `src/ada/tamil_numbers.py` + `--digits-to-words` in evaluate.py (score FLEURS refs with digits spelled out,
+  spoken style இருபத்தி/ஆயிரத்தி like our labels) and prepare_data.py (keep digit clips; only ~400 of 202k were
+  ever dropped). evaluate.py `--compute-type` (float32 on cpu = quantization check). 81 tests pass. Commits
+  66a659c, b554d15 (local, not pushed).
+- Work OneDrive allowed (owner's manager approved): `OneDrive - [company]\ADA-data-archive`.
+  Archived + verified + local deleted: MILE Tamil raw. Queued (`C:\ada-data\archive_queue*.py`, logs next to
+  them): CV ta raw, FLEURS raw, Svarah raw, then old models combo / clean4 / vasista22-hf and combo-ta metadata.
+  Training data (`data/stt`) stays local. Goal noted: [company] CRM call summaries (ta/ml/kn/te).
+- LibriSpeech train-clean-100 downloading to `C:\ada-data\raw\librispeech` (English anchor; needs a prep reader).
+
+**Audit findings (Tamil)**
+- Leak: run 4b train/dev share 0 speakers, 0 sentences, 0 files with every unseen list; known lists share
+  speakers only (by design). **Run 3's dev contains 4 of the 8 Kathbath-unseen and 4 of the 8 MILE-unseen test
+  speakers (~250 clips each)**: checkpoint selection saw test clips (impact small: it picked the last step), and
+  run 3's train audio is gone (combo3-ta points at deleted kb-ta/cv-ta/mile-ta), so run 3 can't be reproduced.
+  Run 3 train shares 3 sentences with MILE-unseen.
+- Recommendation: **release run 4b**, not run 3 (statistical tie, clean protocol, data on disk). Run 4b dev CER
+  was still falling at 20k steps (5.51), so a continued run 4c could gain more.
+- Training healthy: grad norm median 2.7, max 7.5; train 0.115 vs dev loss 0.122 (no overfitting).
+- FLEURS with digits spelled out: run 3 CER 13.89 -> 11.34 (4b and small still scoring: logs/digits_words.log).
+- Not done for release: idle-machine RTF + p50/p99 latency, int8 vs float32 check (running:
+  logs/quant_check.log), clips >30 s (FLEURS has 5, up to 60 s), model card, HF upload, PyPI, demo, licence
+  check of MILE (believed CC BY 4.0), English (model lost it: CER 102).
+
+**Later the same day: owner said do both (a) ship 4b as Tamil v0.1 Monday 7 Dec and (b) try run 4c**
+- (a) Release prep, commit 23fcf8a (local): version 0.1.0; CLI defaults model `abishek-aiml/ada-stt-tamil-base`
+  (owner's HF account) + `--language ta`; `release/MODEL_CARD.md` (4b numbers); `scripts/release/publish_hf.py`
+  (dry run by default, `--push` uploads: run it only at launch, with the owner's OK); `release/space/` Gradio demo;
+  wheel builds. **Long-audio bug found and fixed** in `inference.py`: 30 s windows dropped sentences (1-min CER
+  ~50%); audio over 15 s now goes through VAD chunks of at most 15 s (3-min CER 4.67%). FLEURS clips >15 s now
+  use that path too, so FLEURS numbers from now on are not strictly comparable with older ones.
+  FLEURS all with digits spelled out: run 4b 11.24, run 3 11.34.
+- (b) Run 4c chain `C:\ada-data\run4c.ps1` (in the logon task; log `logs/run4c.log`, state `C:\ada-data\run4c_state`):
+  resume LibriSpeech download until 6,387,309,499 bytes -> extract -> prep `data/stt/libri-en` -> combine
+  `data/stt/tamen4c` (combo4 sources + 22,000 English clips, test sentences of ta+en excluded) -> audit -> train
+  from 4b final (lr 1.5e-5, 16k steps, `<|en|>` token on English clips, `source_languages` in config) -> export ->
+  Tamil lists + Svarah/FLEURS en (4c and 4b) -> idle speed benchmark (`benchmark_speed.py`, 4 threads, p50/p95
+  latency, memory, 3-min long-audio CER) -> `logs/run4c_results.md`. Ship 4c only if it is at least as good as 4b
+  on every Tamil list; otherwise 4b.
+- Open: model card speed line needs the idle benchmark; MILE licence to confirm; quant check (float32 vs int8)
+  still running (`logs/quant_check.log`); nothing pushed since 42ec6fa.
+
 ## 2026-12-01 (laptop, morning stop)
 
 Owner stopped all agents at 09:15 to save weekly credits (company work). Only Kannada run 1's chain is left running.
