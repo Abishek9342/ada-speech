@@ -138,15 +138,15 @@ if ($ok) {
     $m = 'models/ada-stt-base-tamen4c-ct2'
     $jobs = [ordered]@{}
     foreach ($s in 'cv_test_500', 'kb_unseen_test_500', 'kb_known_300', 'mile_unseen_test_500', 'mile_known_300', 'fleurs_all_300', 'fleurs_nodigits_all') {
-        $jobs["ta-$s"] = @('--list', "evals/$s.txt", '--language', 'ta', '--models', $m) }
-    $jobs['ta-fleurs-digitwords'] = @('--list', 'evals/fleurs_all_300.txt', '--language', 'ta', '--digits-to-words', '--models', $m, 'models/ada-stt-base-clean4b-ct2')
-    $jobs['en-svarah'] = @('--list', 'evals/en_svarah_500.txt', '--language', 'en', '--models', $m, 'models/ada-stt-base-clean4b-ct2')
-    $jobs['en-fleurs'] = @('--list', 'evals/en_fleurs_all_300.txt', '--language', 'en', '--models', $m, 'models/ada-stt-base-clean4b-ct2')
+        $jobs["ta-$s"] = @('--list', "evals/$s.txt", '--language', 'ta', '--models', 'models/ada-stt-base-clean4b-ct2', $m) }
+    $jobs['ta-fleurs-digitwords'] = @('--list', 'evals/fleurs_all_300.txt', '--language', 'ta', '--digits-to-words', '--models', 'models/ada-stt-base-clean4b-ct2', $m)
+    $jobs['en-svarah'] = @('--list', 'evals/en_svarah_500.txt', '--language', 'en', '--models', 'models/ada-stt-base-clean4b-ct2', $m)
+    $jobs['en-fleurs'] = @('--list', 'evals/en_fleurs_all_300.txt', '--language', 'en', '--models', 'models/ada-stt-base-clean4b-ct2', $m)
     $jobs['nonspeech-vad'] = @('--list', 'evals/nonspeech.txt', '--language', 'ta', '--models', $m)
     $jobs['nonspeech-novad'] = @('--list', 'evals/nonspeech.txt', '--language', 'ta', '--models', $m, '--no-vad')
     foreach ($k in $jobs.Keys) {
         if (Test-Done "eval-$k") { continue }
-        $c = Invoke-Py "eval-4c-$k" (@('scripts/stt/evaluate.py') + $jobs[$k] + @('--json-out', $results))
+        $c = Invoke-Py "eval-4c-$k" (@('scripts/stt/evaluate.py') + $jobs[$k] + @('--json-out', $results, '--save-dir', "logs/run4c_transcripts/$k"))
         if ($c -eq 0) { Set-Done "eval-$k" }
     }
     if (-not (Test-Done 'speed')) {
