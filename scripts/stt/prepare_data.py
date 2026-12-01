@@ -555,7 +555,8 @@ def from_csv(src: Path, test_fraction: float, seed: int) -> dict[str, list[Row]]
 
 
 def apply_filters(splits: dict[str, list[Row]], drop_digit_clips: bool,
-                  dedupe_test_sentences: bool, min_seconds: float) -> dict[str, list[Row]]:
+                  dedupe_test_sentences: bool, min_seconds: float,
+                  digits_to_words: bool = False) -> dict[str, list[Row]]:
     """Quality filters. They touch train (and, for sentence dedupe, dev); test stays as published."""
     if "train" not in splits:
         return splits
@@ -563,6 +564,13 @@ def apply_filters(splits: dict[str, list[Row]], drop_digit_clips: bool,
 
     train = splits["train"]
     before = len(train)
+    if digits_to_words:  # Tamil: keep digit clips, spell the numbers out (before the drop below)
+        from ada.tamil_numbers import digits_to_words as spell
+
+        for name in ("train", "dev"):
+            if name in splits:
+                splits = {**splits, name: [(r[0], spell(r[1]), *r[2:]) for r in splits[name]]}
+        train = splits["train"]
     if drop_digit_clips:
         train = [r for r in train if not any(ch.isdigit() for ch in r[1])]
     held_out = [s for s in ("dev", "test", "test-known", "test-valid") if s in splits]
@@ -610,6 +618,10 @@ def main() -> None:
     p.add_argument("--drop-digit-clips", action="store_true",
                    help="train only: drop clips whose transcript contains digits "
                         "(for the 'numbers as words' convention)")
+    p.add_argument("--digits-to-words", action="store_true",
+                   help="Tamil train/dev: spell numbers out in spoken-style Tamil words instead of "
+                        "dropping digit clips (any digits left after that are still dropped "
+                        "by --drop-digit-clips)")
     p.add_argument("--dedupe-test-sentences", action="store_true",
                    help="train only: drop clips whose sentence also appears in test")
     p.add_argument("--min-seconds", type=float, default=0.0,
@@ -638,7 +650,7 @@ def main() -> None:
         splits = from_csv(args.src, args.test_fraction, args.seed)
 
     splits = apply_filters(splits, args.drop_digit_clips, args.dedupe_test_sentences,
-                           args.min_seconds)
+                           args.min_seconds, args.digits_to_words)
     # Labels the model learns from (train) or is validated on (dev); test stays as published
     # (the scorer's normalize() applies the same cleanup, so scores are unaffected).
     for name in ("train", "dev"):

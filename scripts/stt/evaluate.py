@@ -91,6 +91,9 @@ def main() -> None:
     p.add_argument("--exclude-digits", action="store_true",
                    help="skip clips whose reference contains digits (models trained on "
                         "number-as-words data are otherwise penalised for a style difference)")
+    p.add_argument("--digits-to-words", action="store_true",
+                   help="Tamil: spell reference numbers out as spoken-style Tamil words before "
+                        "scoring (fair for a model trained on number-as-words labels)")
     p.add_argument("--save-dir", type=Path, default=None,
                    help="write each model's transcripts here as <model>.csv, for error analysis")
     p.add_argument("--json-out", type=Path, default=None, help="append one JSON line per model")
@@ -120,6 +123,12 @@ def main() -> None:
     if args.limit:
         rows = rows[: args.limit]
     refs = [r["transcription"] for r in rows]
+    if args.digits_to_words:
+        if args.language != "ta":
+            raise SystemExit("--digits-to-words is Tamil only (use --language ta)")
+        from ada.tamil_numbers import digits_to_words
+
+        refs = [digits_to_words(t) for t in refs]
     nonspeech = all(not normalize(t) for t in refs)
     label = str(args.list or data)
     print(f"Evaluating on {len(rows)} clips from {label} ({args.device})"
