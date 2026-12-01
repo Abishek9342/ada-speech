@@ -149,6 +149,12 @@ if ($ok) {
         $c = Invoke-Py "eval-4c-$k" (@('scripts/stt/evaluate.py') + $jobs[$k] + @('--json-out', $results))
         if ($c -eq 0) { Set-Done "eval-$k" }
     }
+    if (-not (Test-Done 'speed')) {
+        # Idle-machine speed + long-audio check for the release (4 threads = a modest laptop)
+        while (Get-CimInstance Win32_Process -Filter "Name='python.exe'" | Where-Object { $_.CommandLine -match 'evaluate\.py|train\.py' }) { Start-Sleep -Seconds 300 }
+        $c = Invoke-Py 'speed-bench' @('scripts/stt/benchmark_speed.py', '--list', 'evals/kb_unseen_test_500.txt', '--models', 'models/ada-stt-base-clean4b-ct2', $m, '--threads', '4', '--limit', '200', '--long-minutes', '3', '--json-out', 'logs/speed.jsonl')
+        if ($c -eq 0) { Set-Done 'speed' }
+    }
     $null = Invoke-Py 'run4c-results-table' @('scripts/stt/results_table.py', '--in', $results, '--out', 'logs/run4c_results.md')
 }
 Write-Log "=== RUN 4C DONE (ok=$ok)"

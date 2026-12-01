@@ -9,6 +9,8 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
+LONG_AUDIO_SECONDS = 15  # longer audio is VAD-chunked into pieces of at most this length
+
 
 @dataclass
 class Result:
@@ -47,6 +49,14 @@ class Transcriber:
         self._model = WhisperModel(
             model, device=device, compute_type=compute_type, cpu_threads=cpu_threads
         )
+        self._pipeline = None
+
+    def _batched(self):
+        if self._pipeline is None:
+            from faster_whisper import BatchedInferencePipeline
+
+            self._pipeline = BatchedInferencePipeline(model=self._model)
+        return self._pipeline
 
     def transcribe(
         self,
@@ -66,15 +76,27 @@ class Transcriber:
         transcript twice: on FLEURS Tamil this took vasista22/whisper-tamil-small
         from 157% to 76% WER on the affected clips.
         """
+        from faster_whisper import decode_audio
+
         start = time.perf_counter()
-        segments, info = self._model.transcribe(
-            audio_path,
-            language=language,
-            beam_size=beam_size,
-            vad_filter=vad_filter,
-            condition_on_previous_text=False,  # reduces repetition loops
-            without_timestamps=without_timestamps,
-        )
+        audio = decode_audio(audio_path, sampling_rate=16_000)
+        if vad_filter and len(audio) > LONG_AUDIO_SECONDS * 16_000:
+            # Long audio: ADA is trained on single utterances (mostly under 15 s), and decoding a full
+            # 30 s window drops whole sentences (1-minute test: CER 40-50%). VAD-cut chunks of at most
+            # 15 s, decoded independently, bring it back to the short-clip level (CER ~4%).
+            segments, info = self._batched().transcribe(
+                audio, language=language, beam_size=beam_size, batch_size=4,
+                chunk_length=LONG_AUDIO_SECONDS, without_timestamps=True,
+            )
+        else:
+            segments, info = self._model.transcribe(
+                audio,
+                language=language,
+                beam_size=beam_size,
+                vad_filter=vad_filter,
+                condition_on_previous_text=False,  # reduces repetition loops
+                without_timestamps=without_timestamps,
+            )
         text = " ".join(seg.text.strip() for seg in segments).strip()
         return Result(
             text=text,

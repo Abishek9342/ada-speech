@@ -5,12 +5,16 @@ from __future__ import annotations
 import argparse
 import sys
 
+DEFAULT_MODEL = "abishek-aiml/ada-stt-tamil-base"  # ADA-STT Tamil v0.1 (int8 CTranslate2)
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="ada-stt", description="ADA speech-to-text (CPU)")
     parser.add_argument("audio", nargs="+", help="audio file(s) to transcribe")
-    parser.add_argument("--model", default="base", help="HF repo id, local CT2 folder, or Whisper size")
-    parser.add_argument("--language", default=None, help="language code, e.g. en, ta, hi (default: auto)")
+    parser.add_argument("--model", default=DEFAULT_MODEL,
+                        help=f"HF repo id, local CT2 folder, or Whisper size (default {DEFAULT_MODEL})")
+    parser.add_argument("--language", default="ta",
+                        help="language code, e.g. ta, en (default ta; 'auto' to detect)")
     parser.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     parser.add_argument("--beam-size", type=int, default=5)
     parser.add_argument("--no-vad", action="store_true", help="disable silence filtering")
@@ -20,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     from ada.stt.inference import Transcriber
 
     compute_type = "int8" if args.device == "cpu" else "float16"
+    if args.language == "auto":
+        args.language = None
     transcriber = Transcriber(args.model, device=args.device, compute_type=compute_type)
     for path in args.audio:
         result = transcriber.transcribe(

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ada-speech"
-version = "0.0.1"
+version = "0.1.0"
 description = "ADA: lightweight, CPU-friendly encoder-decoder Transformer models for speech-to-text, text-to-speech and text-to-text."
 readme = "README.md"
 license = "MIT"  # SPDX string; the table form is deprecated in setuptools (removal Feb 2027)
