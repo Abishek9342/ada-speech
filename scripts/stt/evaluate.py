@@ -94,6 +94,9 @@ def main() -> None:
     p.add_argument("--digits-to-words", action="store_true",
                    help="Tamil: spell reference numbers out as spoken-style Tamil words before "
                         "scoring (fair for a model trained on number-as-words labels)")
+    p.add_argument("--compute-type", default=None,
+                   help="CTranslate2 compute type (default int8 on cpu, float16 on cuda); "
+                        "float32 on cpu measures the int8 quantization loss")
     p.add_argument("--save-dir", type=Path, default=None,
                    help="write each model's transcripts here as <model>.csv, for error analysis")
     p.add_argument("--json-out", type=Path, default=None, help="append one JSON line per model")
@@ -134,7 +137,7 @@ def main() -> None:
     print(f"Evaluating on {len(rows)} clips from {label} ({args.device})"
           + ("  [non-speech: hallucination rate]" if nonspeech else "") + "\n")
 
-    compute_type = "int8" if args.device == "cpu" else "float16"
+    compute_type = args.compute_type or ("int8" if args.device == "cpu" else "float16")
     if nonspeech:
         print(f"{'model':45} {'halluc %':>9} {'RTF':>6}")
     else:
