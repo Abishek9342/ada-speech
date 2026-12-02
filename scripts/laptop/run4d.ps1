@@ -133,4 +133,7 @@ if ($ok) {
     $null = Invoke-Py 'run4d-results-table' @('scripts/stt/results_table.py', '--in', $results, '--out', 'logs/run4d_results.md')
 }
 Write-Log "=== RUN 4D DONE (ok=$ok)"
+# Owner asked (2026-12-02): push the code to GitHub once 4d is finished. Code only: data, models and logs are gitignored or untracked.
+git -C $repo push origin HEAD *>&1 | ForEach-Object { "    $_" } | Out-File -Append -Encoding utf8 $log
+Write-Log "[git-push] exit $LASTEXITCODE"
 Remove-Item $lock -Force -ErrorAction SilentlyContinue
