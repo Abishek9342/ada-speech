@@ -29,6 +29,13 @@ worse; the phone-condition scores are the CRM-relevant number.
 VAD 0%. Speed (4 threads, idle): RTF 0.173, p50 latency 0.95 s, peak RAM 323 MB; 3-min long audio CER 3.86
 (4b 4.67). 4d training started 12:45; run4d.ps1 runs `git push origin HEAD` at the end (owner asked).
 
+**4d (19:16, still scoring English/FLEURS-nodigits/nonspeech):** beats 4c on every phone/noise list (KB phone
+7.01 -> 6.53, noise10 8.72 -> 7.52, phone+noise 8.46 -> 7.18, MILE phone 5.16 -> 4.82, all real) and is level on
+clean Tamil. Full write-up: docs/logs/RUN4C_4D_LOG.md (+ raw log snapshots in docs/logs/run4c_4d/).
+**Auto push (owner asked):** Scheduled Task "ADA git push" (`C:\ada-data\git_push.ps1`, copy in scripts/laptop):
+19:30, 20:30, 21:00, then hourly from 22:00, no end date. Refreshes the log snapshots, commits tracked changes +
+docs/ + handoff.md, pushes; log in logs/git_push.log. Stop it: `Unregister-ScheduledTask 'ADA git push'`.
+
 **Open:** MILE licence confirm; model card numbers/speed line to refresh for the chosen model; publish only
 on owner's "go".
 
