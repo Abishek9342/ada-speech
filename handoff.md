@@ -1,5 +1,37 @@
 # Handoff: ada-speech
 
+## 2026-12-02 (laptop, morning: run 4c results, run 4d queued)
+
+**Owner decision:** do NOT publish yet; "the model has to be more confident, make it stronger" first.
+
+**Run 4c** (4b + ~10% LibriSpeech English, 16k steps; dev CER 5.83 -> 5.13, flattening at 14-16k).
+Paired vs 4b on the same clips: Kathbath unseen -0.43, KB known -0.37, MILE unseen -0.34 (4.99 -> 4.66),
+MILE known -0.27 (3.32 -> 3.04), all significant; CV -0.22 (not significant); FLEURS all +0.21 (not
+significant). No Tamil list worse. English (Svarah / FLEURS en) + digitwords + nonspeech + speed: still
+running when this was written (logs/run4c.log, results -> logs/run4c_results.md).
+- Power cut / charger out at 01:22: laptop slept on battery until 10:00 (lost ~8.5 h). Fixed: DC standby
+  and hibernate timeouts set to 0 (`powercfg /change standby-timeout-dc 0`, `hibernate-timeout-dc 0`).
+- Quantization check done: kb_unseen float32 5.59 vs int8 5.64 (4b) -> int8 costs ~0.05 CER points.
+
+**What changed (commit 6d34c34, not pushed)**
+- `src/ada/stt/augment.py`: telephone (8 kHz, 300-3400 Hz, mu-law 8-bit) and colored noise.
+- train.py config `augment: {p_telephone, p_noise}` degrades TRAIN clips only; dev stays clean.
+- evaluate.py `--degrade telephone|noise10|telephone_noise` (seeded per clip, fair paired tests).
+- 87 tests pass, ruff clean. Smoke-tested 4d training and a degraded eval.
+
+**Run 4d (queued, `C:\ada-data\run4d.ps1`, also in the logon task):** waits for the 4c chain to end, then
+continues 4c with augmentation (p 0.3 / 0.3, lr 1e-5, 16k steps, ~4.5 h), exports, and scores 4d vs 4c:
+kb_unseen under telephone / noise10 / telephone_noise, mile_unseen telephone, then all clean lists +
+English + nonspeech. Results -> logs/run4d_results.md. Ship rule: best of 4c/4d with no clean Tamil list
+worse; the phone-condition scores are the CRM-relevant number.
+
+**4c final (chain done 11:19):** English fixed: Svarah CER 103.0 -> 41.3, FLEURS en 95.3 -> 12.0. Nonspeech
+VAD 0%. Speed (4 threads, idle): RTF 0.173, p50 latency 0.95 s, peak RAM 323 MB; 3-min long audio CER 3.86
+(4b 4.67). 4d training started 12:45; run4d.ps1 runs `git push origin HEAD` at the end (owner asked).
+
+**Open:** MILE licence confirm; model card numbers/speed line to refresh for the chosen model; publish only
+on owner's "go".
+
 ## 2026-12-01 (laptop, afternoon: Tamil release audit, launch target Mon 7 Dec)
 
 **What changed**
