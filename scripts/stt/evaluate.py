@@ -20,6 +20,7 @@ import csv
 import json
 import random
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
@@ -159,6 +160,8 @@ def main() -> None:
     p.add_argument("--save-dir", type=Path, default=None,
                    help="write each model's transcripts here as <model>.csv, for error analysis")
     p.add_argument("--json-out", type=Path, default=None, help="append one JSON line per model")
+    p.add_argument("--degrade", default=None, choices=["telephone", "noise10", "telephone_noise"],
+                   help="score under a simulated condition: phone line (8 kHz, mu-law), 10 dB noise, both")
     p.add_argument("--no-ci", action="store_true", help="skip bootstrap intervals")
     p.add_argument("--no-vad", action="store_true",
                    help="decode everything (VAD off): the raw model, e.g. for hallucination tests")
@@ -192,7 +195,11 @@ def main() -> None:
 
         refs = [digits_to_words(t) for t in refs]
     nonspeech = all(not normalize(t) for t in refs)
-    label = str(args.list or data)
+    label = str(args.list or data) + (f" [{args.degrade}]" if args.degrade else "")
+    if args.degrade:
+        from faster_whisper import decode_audio
+
+        from ada.stt.augment import degrade
     print(f"Evaluating on {len(rows)} clips from {label} ({args.device})"
           + ("  [non-speech: hallucination rate]" if nonspeech else "") + "\n")
 
@@ -206,8 +213,13 @@ def main() -> None:
         model = Transcriber(name, device=args.device, compute_type=compute_type)
         preds, audio_s, elapsed_s = [], 0.0, 0.0
         for r in rows:
+            audio = str(data / r["file_name"])
+            if args.degrade:
+                # Same seeded degradation for every model, so the paired comparison stays fair.
+                audio = degrade(decode_audio(audio, sampling_rate=16_000), args.degrade,
+                                seed=zlib.crc32(r["file_name"].encode()))
             res = model.transcribe(
-                str(data / r["file_name"]), language=args.language, beam_size=args.beam_size,
+                audio, language=args.language, beam_size=args.beam_size,
                 vad_filter=not args.no_vad,
             )
             preds.append(res.text)

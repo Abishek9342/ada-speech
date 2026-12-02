@@ -34,13 +34,28 @@ class SpeechCollator:
 
     processor: Any
     decoder_start_token_id: int
+    # Config `augment: {p_telephone, p_noise}`: random phone-line / noise degradation of TRAIN clips
+    # only (rows carry aug=True); dev clips stay clean so checkpoint choice is comparable across runs.
+    augment: dict | None = None
+    seed: int = 0
+
+    def __post_init__(self) -> None:
+        import numpy as np
+
+        self._rng = np.random.default_rng(self.seed)
 
     def __call__(self, features: list[dict]) -> dict:
         # Log-mel features are computed here, per batch, instead of being stored:
         # stored features are padded to 30 s, which for a few hundred hours of
         # short clips would need hundreds of GB of disk.
+        arrays = [f["audio"]["array"] for f in features]
+        if self.augment:
+            from ada.stt.augment import augment
+
+            arrays = [augment(a, self._rng, **self.augment) if f.get("aug") else a
+                      for a, f in zip(arrays, features)]
         batch = self.processor.feature_extractor(
-            [f["audio"]["array"] for f in features],
+            arrays,
             sampling_rate=SAMPLE_RATE,
             return_tensors="pt",
         )
@@ -185,6 +200,7 @@ def main() -> None:
             "transcription": [r["transcription"] for r in rows],
             "language": [langs.get(source_of(r["file_name"]), cfg["language"]) for r in rows],
             "duration": [float(r["duration"]) if r.get("duration") else None for r in rows],
+            "aug": [split == "train"] * len(rows),
         })
 
     # Validate on dev when the data has one, so the best checkpoint is never picked on test.
@@ -277,7 +293,8 @@ def main() -> None:
         args=training_args,
         train_dataset=ds["train"],
         eval_dataset=ds[eval_split],
-        data_collator=SpeechCollator(processor, model.config.decoder_start_token_id),
+        data_collator=SpeechCollator(processor, model.config.decoder_start_token_id,
+                                     augment=cfg.get("augment"), seed=cfg["seed"]),
         compute_metrics=compute_metrics,
         processing_class=processor,
     )

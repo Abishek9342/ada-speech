@@ -8,6 +8,10 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
 
 LONG_AUDIO_SECONDS = 15  # longer audio is VAD-chunked into pieces of at most this length
 
@@ -60,7 +64,7 @@ class Transcriber:
 
     def transcribe(
         self,
-        audio_path: str,
+        audio_path: str | np.ndarray,
         language: str | None = None,
         beam_size: int = 5,
         vad_filter: bool = True,
@@ -79,7 +83,9 @@ class Transcriber:
         from faster_whisper import decode_audio
 
         start = time.perf_counter()
-        audio = decode_audio(audio_path, sampling_rate=16_000)
+        # A file path, or an already-decoded 16 kHz float32 array (used by evaluate.py --degrade).
+        audio = (decode_audio(audio_path, sampling_rate=16_000) if isinstance(audio_path, str)
+                 else audio_path)
         if vad_filter and len(audio) > LONG_AUDIO_SECONDS * 16_000:
             # Long audio: ADA is trained on single utterances (mostly under 15 s), and decoding a full
             # 30 s window drops whole sentences (1-minute test: CER 40-50%). VAD-cut chunks of at most
