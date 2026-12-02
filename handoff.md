@@ -32,6 +32,12 @@ VAD 0%. Speed (4 threads, idle): RTF 0.173, p50 latency 0.95 s, peak RAM 323 MB;
 **4d (19:16, still scoring English/FLEURS-nodigits/nonspeech):** beats 4c on every phone/noise list (KB phone
 7.01 -> 6.53, noise10 8.72 -> 7.52, phone+noise 8.46 -> 7.18, MILE phone 5.16 -> 4.82, all real) and is level on
 clean Tamil. Full write-up: docs/logs/RUN4C_4D_LOG.md (+ raw log snapshots in docs/logs/run4c_4d/).
+**4d FINAL (chain done 20:03, pushed by the chain):** FLEURS no-digits 10.88 -> 10.68 (-0.21, real), FLEURS
+digits-as-words -0.12 (n.s.), nonspeech VAD 0%. English slightly worse: FLEURS en 11.99 -> 12.69 (+0.71, real),
+Svarah 41.6 -> 43.5 (+1.86, n.s.). **Decision: 4d = ADA-STT Tamil v0.1** (`models/ada-stt-base-tamen4d-ct2`):
+best on every phone/noise list, no clean Tamil list worse; the small English cost is accepted (Tamil is the
+product, English stays a "works, not a focus" note). TODO before launch: refresh MODEL_CARD.md numbers + speed
+line for 4d (run benchmark_speed.py on 4d), point publish_hf.py at tamen4d-ct2, MILE licence, owner's "go".
 **Auto push (owner asked):** Scheduled Task "ADA git push" (`C:\ada-data\git_push.ps1`, copy in scripts/laptop):
 19:30, 20:30, 21:00, then hourly from 22:00, no end date. Refreshes the log snapshots, commits tracked changes +
 docs/ + handoff.md, pushes; log in logs/git_push.log. Stop it: `Unregister-ScheduledTask 'ADA git push'`.
