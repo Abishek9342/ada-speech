@@ -106,3 +106,39 @@
     models/ada-stt-base-tamen4d-ct2                 31.94   10.68     8.21- 13.59   0.21
                                                   CER sub 2.29 / del 1.84 / ins 6.55
                                                   vs models/ada-stt-base-tamen4c-ct2: CER -0.21 points [-0.38, -0.04], better in 99% of resamples
+2026-12-02T19:47:46  [eval-4d-ta-fleurs-digitwords] exit 0
+    Evaluating on 300 clips from evals\fleurs_all_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 34.98   12.88     9.31- 17.37   0.19
+                                                  CER sub 2.84 / del 2.34 / ins 7.7
+    models/ada-stt-base-tamen4d-ct2                 34.53   12.76     9.16- 17.22   0.20
+                                                  CER sub 2.74 / del 2.29 / ins 7.72
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.12 points [-0.42, +0.24], better in 75% of resamples  (no real difference)
+2026-12-02T19:58:00  [eval-4d-en-svarah] exit 0
+    Evaluating on 500 clips from evals\en_svarah_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 49.61   41.64    37.11- 46.22   0.12
+                                                  CER sub 28.82 / del 2.83 / ins 9.98   speakers: median 41.23 p90 85.42
+    models/ada-stt-base-tamen4d-ct2                 51.72   43.50    38.72- 48.06   0.11
+                                                  CER sub 30.07 / del 3.19 / ins 10.24   speakers: median 45.66 p90 86.46
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER +1.86 points [-0.25, +4.02], better in 5% of resamples  (no real difference)
+2026-12-02T20:03:05  [eval-4d-en-fleurs] exit 0
+    Evaluating on 300 clips from evals\en_fleurs_all_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 23.84   11.99    10.78- 13.33   0.05
+                                                  CER sub 4.85 / del 2.12 / ins 5.01
+    models/ada-stt-base-tamen4d-ct2                 25.06   12.69    11.51- 13.96   0.05
+                                                  CER sub 5.19 / del 2.24 / ins 5.26
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER +0.71 points [+0.22, +1.16], better in 0% of resamples
+2026-12-02T20:03:06  [eval-4d-nonspeech-vad] exit 0
+    Evaluating on 32 clips from evals\nonspeech.txt (cpu)  [non-speech: hallucination rate]
+    model                                          halluc %    RTF
+    models/ada-stt-base-tamen4d-ct2                    0.00   0.00
+2026-12-02T20:03:07  [run4d-results-table] exit 0
+    | model | kb_unseen_test_500 | mile_unseen_test_500 | cv_test_500 | kb_known_300 | mile_known_300 | fleurs_all_300 | fleurs_nodigits_all | en_svarah_500 | en_fleurs_all_300 | nonspeech | mean RTF |
+    |---|---|---|---|---|---|---|---|---|---|---|---|
+    | models/ada-stt-base-tamen4c-ct2 | **5.22** [4.8-5.6] / 28.6 | **4.68** [4.3-5.1] / 25.8 | **7.34** [6.5-8.2] / 35.0 | **4.61** [4.2-5.1] / 26.9 | **3.04** [2.6-3.5] / 18.5 | **12.88** [9.3-17.4] / 35.0 | **10.88** [8.3-13.8] / 32.5 | **41.64** [37.1-46.2] / 49.6 | **11.99** [10.8-13.3] / 23.8 |  | 0.14 |
+    | models/ada-stt-base-tamen4d-ct2 | **5.12** [4.7-5.5] / 27.7 | **4.54** [4.2-4.9] / 25.4 | **7.05** [6.2-7.9] / 34.6 | **4.47** [4.1-4.9] / 26.5 | **3.13** [2.7-3.6] / 19.0 | **12.76** [9.2-17.2] / 34.5 | **10.68** [8.2-13.6] / 31.9 | **43.50** [38.7-48.1] / 51.7 | **12.69** [11.5-14.0] / 25.1 | 0.0% halluc | 0.13 |
+2026-12-02T20:03:07  === RUN 4D DONE (ok=True)
+    Everything up-to-date
+2026-12-02T20:03:08  [git-push] exit 0
