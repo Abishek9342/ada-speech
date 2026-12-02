@@ -1,0 +1,100 @@
+﻿2026-12-02T10:37:19  === RUN 4D START (PID 54524)
+2026-12-02T11:22:19  run 4c chain finished: starting 4d
+2026-12-02T11:22:25  [run4d] training started PID 37180 (configs/stt/whisper-base-tamen4d-8gb.yaml)
+2026-12-02T12:45:16  === RUN 4D START (PID 53200)
+2026-12-02T12:45:16  run 4c chain finished: starting 4d
+2026-12-02T12:47:21  [run4d] training started PID 54528 (configs/stt/whisper-base-tamen4d-8gb.yaml)
+    dev: per-source sample cv2-ta=400, kb2-ta=400, mile2-ta=400
+    WER before: n/a (resumed)  after: 25.62  CER after: 5.14  (best checkpoint: models/ada-stt-base-tamen4d\checkpoint-16000)
+    Saved to models\ada-stt-base-tamen4d\final. Next: scripts/stt/export_ct2.py to make it CPU-fast.
+2026-12-02T15:58:46  [run4d] training finished OK
+2026-12-02T15:59:06  [run4d-export] exit 0
+    python.exe : W1202 15:59:04.518000 6884 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] 
+    NOTE: Redirects are currently not supported in Windows or MacOs.
+    At C:\ada-data\run4d.ps1:29 char:5
+    +     & $py -X utf8 @pyArgs *> $out
+    +     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+        + CategoryInfo          : NotSpecified: (W1202 15:59:04....ndows or MacOs.:String) [], RemoteException
+        + FullyQualifiedErrorId : NativeCommandError
+    Exported to models\ada-stt-base-tamen4d-ct2 (78 MB, int8).
+    Try it:  ada-stt some_audio.wav --model models\ada-stt-base-tamen4d-ct2 --stats
+2026-12-02T16:14:39  [eval-4d-ta-kb_unseen-telephone] exit 0
+    Evaluating on 500 clips from evals\kb_unseen_test_500.txt [telephone] (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 32.51    7.01     6.35-  7.70   0.12
+                                                  CER sub 2.94 / del 2.49 / ins 1.58   speakers: median 5.44 p90 11.48  cer_f 4.91  cer_m 9.14
+    models/ada-stt-base-tamen4d-ct2                 30.47    6.53     5.87-  7.24   0.12
+                                                  CER sub 2.49 / del 2.5 / ins 1.54   speakers: median 5.23 p90 10.79  cer_f 4.41  cer_m 8.67
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.49 points [-0.70, -0.28], better in 100% of resamples
+2026-12-02T16:29:34  [eval-4d-ta-kb_unseen-noise10] exit 0
+    Evaluating on 500 clips from evals\kb_unseen_test_500.txt [noise10] (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 38.02    8.72     8.08-  9.37   0.12
+                                                  CER sub 4.44 / del 2.2 / ins 2.08   speakers: median 7.8 p90 12.66  cer_f 7.1  cer_m 10.36
+    models/ada-stt-base-tamen4d-ct2                 33.56    7.52     6.94-  8.12   0.12
+                                                  CER sub 3.67 / del 2.1 / ins 1.75   speakers: median 6.4 p90 10.76  cer_f 5.79  cer_m 9.26
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -1.21 points [-1.53, -0.88], better in 100% of resamples
+2026-12-02T16:44:29  [eval-4d-ta-kb_unseen-telephone_noise] exit 0
+    Evaluating on 500 clips from evals\kb_unseen_test_500.txt [telephone_noise] (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 37.10    8.46     7.87-  9.06   0.11
+                                                  CER sub 4.06 / del 2.45 / ins 1.94   speakers: median 7.61 p90 12.71  cer_f 6.68  cer_m 10.27
+    models/ada-stt-base-tamen4d-ct2                 32.54    7.18     6.64-  7.74   0.11
+                                                  CER sub 3.23 / del 2.22 / ins 1.73   speakers: median 6.09 p90 10.76  cer_f 5.43  cer_m 8.96
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -1.28 points [-1.57, -0.99], better in 100% of resamples
+2026-12-02T17:04:29  [eval-4d-ta-mile_unseen-telephone] exit 0
+    Evaluating on 500 clips from evals\mile_unseen_test_500.txt [telephone] (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 27.23    5.16     4.73-  5.61   0.12
+                                                  CER sub 2.21 / del 1.75 / ins 1.2   speakers: median 4.53 p90 7.01
+    models/ada-stt-base-tamen4d-ct2                 25.84    4.82     4.43-  5.22   0.12
+                                                  CER sub 2.05 / del 1.64 / ins 1.13   speakers: median 4.28 p90 6.9
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.34 points [-0.61, -0.15], better in 100% of resamples
+2026-12-02T17:14:43  [eval-4d-ta-cv_test_500] exit 0
+    Evaluating on 500 clips from evals\cv_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 35.01    7.34     6.50-  8.23   0.11
+                                                  CER sub 3.27 / del 1.93 / ins 2.14   speakers: median 6.11 p90 16.13
+    models/ada-stt-base-tamen4d-ct2                 34.57    7.05     6.21-  7.88   0.11
+                                                  CER sub 3.18 / del 1.87 / ins 2.0   speakers: median 5.26 p90 16.67
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.29 points [-0.59, +0.03], better in 96% of resamples  (no real difference)
+2026-12-02T17:29:34  [eval-4d-ta-kb_unseen_test_500] exit 0
+    Evaluating on 500 clips from evals\kb_unseen_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 28.57    5.22     4.81-  5.62   0.12
+                                                  CER sub 2.11 / del 1.73 / ins 1.39   speakers: median 4.59 p90 5.76  cer_f 3.86  cer_m 6.6
+    models/ada-stt-base-tamen4d-ct2                 27.74    5.12     4.69-  5.55   0.12
+                                                  CER sub 1.99 / del 1.68 / ins 1.45   speakers: median 4.49 p90 5.8  cer_f 3.8  cer_m 6.46
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.10 points [-0.27, +0.06], better in 87% of resamples  (no real difference)
+2026-12-02T17:38:23  [eval-4d-ta-kb_known_300] exit 0
+    Evaluating on 300 clips from evals\kb_known_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 26.85    4.61     4.19-  5.07   0.13
+                                                  CER sub 1.49 / del 1.68 / ins 1.44   speakers: median 4.15 p90 7.08  cer_f 3.93  cer_m 5.2
+    models/ada-stt-base-tamen4d-ct2                 26.54    4.47     4.08-  4.88   0.14
+                                                  CER sub 1.46 / del 1.6 / ins 1.41   speakers: median 4.08 p90 7.25  cer_f 3.67  cer_m 5.16
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.14 points [-0.34, +0.05], better in 91% of resamples  (no real difference)
+2026-12-02T17:58:17  [eval-4d-ta-mile_unseen_test_500] exit 0
+    Evaluating on 500 clips from evals\mile_unseen_test_500.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 25.84    4.68     4.29-  5.06   0.12
+                                                  CER sub 1.92 / del 1.64 / ins 1.12   speakers: median 4.16 p90 6.77
+    models/ada-stt-base-tamen4d-ct2                 25.44    4.54     4.16-  4.92   0.12
+                                                  CER sub 1.87 / del 1.53 / ins 1.14   speakers: median 4.14 p90 6.26
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.13 points [-0.27, +0.00], better in 97% of resamples  (no real difference)
+2026-12-02T18:04:58  [eval-4d-ta-mile_known_300] exit 0
+    Evaluating on 300 clips from evals\mile_known_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 18.47    3.04     2.63-  3.48   0.13
+                                                  CER sub 1.25 / del 1.03 / ins 0.76   speakers: median 1.92 p90 7.58
+    models/ada-stt-base-tamen4d-ct2                 18.96    3.13     2.71-  3.58   0.13
+                                                  CER sub 1.26 / del 1.06 / ins 0.81   speakers: median 1.95 p90 7.14
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER +0.09 points [-0.07, +0.26], better in 15% of resamples  (no real difference)
+2026-12-02T18:32:55  [eval-4d-ta-fleurs_all_300] exit 0
+    Evaluating on 300 clips from evals\fleurs_all_300.txt (cpu)
+    model                                           WER %   CER %      CER 95% CI    RTF
+    models/ada-stt-base-tamen4c-ct2                 36.71   15.41    11.66- 20.14   0.22
+                                                  CER sub 3.19 / del 1.97 / ins 10.26
+    models/ada-stt-base-tamen4d-ct2                 36.33   15.25    11.53- 19.95   0.21
+                                                  CER sub 3.06 / del 1.9 / ins 10.3
+                                                  vs models/ada-stt-base-tamen4c-ct2: CER -0.16 points [-0.46, +0.17], better in 84% of resamples  (no real difference)
