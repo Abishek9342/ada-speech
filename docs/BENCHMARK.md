@@ -14,12 +14,12 @@ Bold = best in the row. Empty = not run for that model.
 | FLEURS ta, digits spelled as words (300) | 12.76 [9.2-17.2] | 45.34 [41.2-50.2] | 30.04 [26.3-34.6] | 29.61 [25.6-34.2] | 19.79 [16.3-23.9] | 11.41 [8.0-15.5] | **9.91 [6.7-13.9]** |
 | FLEURS ta, no-digit clips (673) | 10.68 [8.2-13.6] | 44.93 [41.6-48.3] | 27.49 [24.7-30.6] | 28.56 [25.4-31.5] | 16.07 [13.6-18.9] | 8.94 [6.5-11.7] | **7.83 [5.6-10.6]** |
 | Kathbath unseen, phone line | 6.53 [5.9-7.2] | 35.86 [34.2-37.5] | 20.86 [19.8-21.8] | 18.32 [17.1-19.5] | 13.00 [12.2-13.8] | 4.57 [4.0-5.2] | **4.16 [3.9-4.5]** |
-| Kathbath unseen, 10 dB noise | 7.52 [6.9-8.1] |  |  |  |  | **4.41 [4.0-4.8]** | 4.87 [4.5-5.3] |
-| Kathbath unseen, phone + noise | 7.18 [6.6-7.7] |  |  |  |  | 5.67 [5.1-6.2] | **4.85 [4.5-5.3]** |
-| IISc-MILE unseen, phone line | 4.82 [4.4-5.2] |  |  |  |  | **3.69 [3.3-4.1]** | 3.70 [3.4-4.0] |
-| English: FLEURS en (300) | 12.69 [11.5-14.0] |  |  |  |  |  |  |
-| English: Svarah, Indian accents (500) | 43.50 [38.7-48.1] |  |  |  |  |  |  |
-| Non-speech: % clips with any text | **0%** |  |  |  |  | **0%** | **0%** |
+| Kathbath unseen, 10 dB noise | 7.52 [6.9-8.1] | 39.37 [37.7-41.1] | 24.24 [23.0-25.4] | 19.91 [18.7-21.1] | 14.19 [13.3-15.0] | **4.41 [4.0-4.8]** | 4.87 [4.5-5.3] |
+| Kathbath unseen, phone + noise | 7.18 [6.6-7.7] | 39.08 [37.4-40.9] | 23.40 [22.3-24.4] | 19.64 [18.3-21.1] | 13.99 [13.2-14.7] | 5.67 [5.1-6.2] | **4.85 [4.5-5.3]** |
+| IISc-MILE unseen, phone line | 4.82 [4.4-5.2] | 31.54 [29.9-33.3] | 20.22 [19.0-21.5] | 16.14 [14.9-17.5] | 14.52 [13.4-15.7] | **3.69 [3.3-4.1]** | 3.70 [3.4-4.0] |
+| English: FLEURS en (300) | 12.69 [11.5-14.0] | 4.01 [3.5-4.6] | 2.87 [2.5-3.3] | 2.30 [1.9-2.6] | **2.25 [1.9-2.6]** |  |  |
+| English: Svarah, Indian accents (500) | 43.50 [38.7-48.1] | 5.90 [5.2-6.8] | 4.45 [3.7-5.3] | 3.59 [3.0-4.3] | **3.39 [2.8-4.0]** |  |  |
+| Non-speech: % clips with any text | **0%** | **0%** | **0%** | **0%** | **0%** | **0%** | **0%** |
 
 ## Paired difference against ADA-STT (CER points, same clips)
 
@@ -36,9 +36,11 @@ Negative = the other model makes fewer errors than ADA. '(=)' = the 95% interval
 | FLEURS ta, digits spelled as words (300) | +32.61 [+30.23, +35.14] | +17.32 [+15.30, +19.58] | +16.89 [+14.06, +19.85] | +7.06 [+5.60, +8.65] | -1.25 [-1.88, -0.63] | -2.75 [-3.70, -2.02] |
 | FLEURS ta, no-digit clips (673) | +34.17 [+31.91, +36.33] | +16.73 [+15.19, +18.27] | +17.80 [+15.45, +20.06] | +5.31 [+4.28, +6.39] | -1.81 [-2.19, -1.41] | -2.92 [-3.75, -2.27] |
 | Kathbath unseen, phone line | +29.34 [+27.83, +30.93] | +14.33 [+13.53, +15.10] | +11.80 [+10.75, +12.89] | +6.48 [+5.99, +7.00] | -1.95 [-2.31, -1.62] | -2.38 [-3.02, -1.85] |
-| Kathbath unseen, 10 dB noise |  |  |  |  | -3.12 [-3.54, -2.73] | -2.61 [-3.06, -2.17] |
-| Kathbath unseen, phone + noise |  |  |  |  | -1.50 [-1.92, -1.09] | -2.37 [-2.80, -1.95] |
-| IISc-MILE unseen, phone line |  |  |  |  | -1.09 [-1.35, -0.82] | -1.12 [-1.39, -0.88] |
+| Kathbath unseen, 10 dB noise | +31.81 [+30.31, +33.32] | +16.68 [+15.64, +17.67] | +12.35 [+11.30, +13.50] | +6.63 [+6.05, +7.19] | -3.12 [-3.54, -2.73] | -2.61 [-3.06, -2.17] |
+| Kathbath unseen, phone + noise | +31.90 [+30.47, +33.59] | +16.22 [+15.31, +17.04] | +12.46 [+11.36, +13.68] | +6.81 [+6.26, +7.36] | -1.50 [-1.92, -1.09] | -2.37 [-2.80, -1.95] |
+| IISc-MILE unseen, phone line | +26.75 [+25.23, +28.38] | +15.43 [+14.31, +16.65] | +11.35 [+10.22, +12.69] | +9.73 [+8.67, +10.88] | -1.09 [-1.35, -0.82] | -1.12 [-1.39, -0.88] |
+| English: FLEURS en (300) | -8.89 [-10.14, -7.78] | -10.04 [-11.34, -8.90] | -10.60 [-11.91, -9.42] | -10.65 [-11.91, -9.46] |  |  |
+| English: Svarah, Indian accents (500) | -37.49 [-41.89, -32.96] | -38.93 [-43.32, -34.40] | -39.79 [-44.35, -35.13] | -39.99 [-44.52, -35.33] |  |  |
 
 ## How to read this
 
@@ -59,15 +61,16 @@ Negative = the other model makes fewer errors than ADA. '(=)' = the 95% interval
   hypotheses to Tamil words before scoring. Stock Whisper mixes digits and words, so it does not gain.
 - **Paired differences** use the same clips for both models and 1000 bootstrap resamples. An interval that
   crosses 0 is marked (=): no real difference.
-- Blank cells in the stock-Whisper columns are runs still in progress at the time this file was generated.
+- Blank cells: the two Tamil-only specialists were not run on the English lists.
 
 ## Summary
 
 - ADA (74M) has fewer errors than every stock Whisper model, including large-v3 (1.55B), on every Tamil
-  list run so far. The gap to large-v3 is 2.3 to 9.3 CER points (large-v3 makes 1.2x to 3.7x as many errors), all real
+  list. The gap to large-v3 is 2.3 to 9.7 CER points, phone and noise lists included (large-v3 makes 1.2x to 3.7x as many errors), all real
   differences.
 - The two Tamil specialists, 8 to 10 times larger than ADA, are better than ADA on almost every list:
   by 1.1 to 3.1 points for vasista22 and 0.3 to 3.0 points for IndicConformer (the MILE known-speakers
   gap is not a real difference). That includes the phone-line and noise conditions.
+- English is ADA's weak side. Every stock Whisper model is far better on English: on FLEURS en ADA has 12.7 CER against 2.3 for large-v3, and on Indian-accented English (Svarah) 43.5 against 3.4. ADA keeps only basic English; use stock Whisper for English audio.
 - ADA's case is size and cost: 78 MB, CPU only, faster than real time, MIT licence, with accuracy within
   about 1 to 3 CER points of models ten times its size.

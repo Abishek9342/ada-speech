@@ -12,6 +12,10 @@
 - Still open before publishing: owner's "go"; OpenSLR page re-check; ideally a few real (anonymised, private)
   call clips as a sanity check.
 
+**Night 2026-12-03:** stock-Whisper GPU job DONE 19:56; BENCHMARK.md, notes, README/card/report final (English added:
+  stock Whisper far better on English, ADA FLEURS en 12.7 vs large-v3 2.3, Svarah 43.5 vs 3.4). Dashboard data final.
+  Benchmark COMPLETE. Only the owner's go (HF, PyPI) remains.
+
 **Evening 2026-12-03 (18:13 launch write-up; still NOT published):**
 - vasista22 and IndicConformer benchmarks DONE (16:29 / 16:23). Stock-Whisper GPU job (PID 14080) still running:
   9 of 15 lists done; 10 dB noise, phone+noise, MILE phone, English x2, non-speech left (ETA ~23:00).

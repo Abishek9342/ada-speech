@@ -100,7 +100,7 @@ ADA-STT Tamil v0.1, laptop CPU, int8, beam 5, VAD on. CER % [95% interval]:
 
 ADA beats every stock Whisper model, large-v3 included, on every Tamil list. The two Tamil specialists,
 8 to 10 times larger, are 1 to 3 CER points better than ADA almost everywhere, phone and noise included.
-ADA trades those points for size: 78 MB, CPU only, faster than real time.
+ADA trades those points for size: 78 MB, CPU only, faster than real time. English is weak: stock Whisper is far better there (FLEURS en 12.7 CER for ADA vs 2.3 for large-v3).
 \* vasista22 was trained on corpora that include IISc-MILE, so these may be in-domain.
 † IndicConformer's training data includes Kathbath's training split.
 

@@ -69,7 +69,7 @@ Speed: real-time factor 0.13 on 4 threads (5 s of audio in about 0.65 s), 0.74 s
 
 ADA beats every stock Whisper model, large-v3 included, on every Tamil list. The two Tamil specialists,
 8 to 10 times larger, are 1 to 3 CER points better than ADA almost everywhere, phone and noise included.
-ADA trades those points for size: 78 MB, CPU only, faster than real time.
+ADA trades those points for size: 78 MB, CPU only, faster than real time. English is weak: stock Whisper is far better there (FLEURS en 12.7 CER for ADA vs 2.3 for large-v3).
 \* vasista22 was trained on corpora that include IISc-MILE, so these may be in-domain.
 † IndicConformer's training data includes Kathbath's training split.
 
