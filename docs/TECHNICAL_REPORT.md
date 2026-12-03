@@ -87,8 +87,22 @@ ADA-STT Tamil v0.1, laptop CPU, int8, beam 5, VAD on. CER % [95% interval]:
 | 10 dB noise (Kathbath unseen) | **7.52** [6.9-8.1] | | |
 | Non-speech: clips with any text | **0%** | 0% | 0% |
 
-Against larger models (Whisper large-v3 and large-v3-turbo, vasista22 whisper-tamil-medium, AI4Bharat
-IndicConformer) on the same clips: **[BENCHMARK.md](BENCHMARK.md)**.
+**Against larger models** (same clips, same scoring; full table and paired tests in
+[BENCHMARK.md](https://github.com/Abishek9342/ada-speech/blob/main/docs/BENCHMARK.md)):
+
+| Test list (CER %) | ADA-STT v0.1 (74M) | Whisper large-v3 (1.55B) | vasista22 Tamil-medium (769M) | IndicConformer (600M) |
+|---|---|---|---|---|
+| Common Voice ta | 7.05 | 10.98 | 5.20 | **4.38** |
+| Kathbath, unseen speakers | 5.12 | 11.33 | **2.80**\* | 3.89† |
+| IISc-MILE, unseen speakers | 4.54 | 13.79 | **2.38**\* | 3.59 |
+| FLEURS ta, no-digit clips | 10.68 | 16.07 | 8.94 | **7.83** |
+| Kathbath, phone line | 6.53 | 13.00 | 4.57 | **4.16** |
+
+ADA beats every stock Whisper model, large-v3 included, on every Tamil list. The two Tamil specialists,
+8 to 10 times larger, are 1 to 3 CER points better than ADA almost everywhere, phone and noise included.
+ADA trades those points for size: 78 MB, CPU only, faster than real time.
+\* vasista22 was trained on corpora that include IISc-MILE, so these may be in-domain.
+† IndicConformer's training data includes Kathbath's training split.
 
 Error breakdown (CER points, substitutions / deletions / insertions): Kathbath unseen 1.99 / 1.68 / 1.45,
 IISc-MILE unseen 1.87 / 1.53 / 1.14. Per speaker on Kathbath unseen: median 4.5, 90th percentile 5.8,

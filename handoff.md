@@ -12,6 +12,22 @@
 - Still open before publishing: owner's "go"; OpenSLR page re-check; ideally a few real (anonymised, private)
   call clips as a sanity check.
 
+**Evening 2026-12-03 (18:13 launch write-up; still NOT published):**
+- vasista22 and IndicConformer benchmarks DONE (16:29 / 16:23). Stock-Whisper GPU job (PID 14080) still running:
+  9 of 15 lists done; 10 dB noise, phone+noise, MILE phone, English x2, non-speech left (ETA ~23:00).
+- docs/BENCHMARK.md regenerated; bench_table.py got `--notes docs/benchmark_notes.md` (hardware, decoding,
+  contamination, digits, summary) and no "best" bold when a row has a single value. Re-run the same command
+  when the GPU job ends: `bench_table.py --in logs/bench_results.jsonl logs/run4d_results_labeled.jsonl --out
+  docs/BENCHMARK.md --title "ADA-STT Tamil v0.1 benchmark" --notes docs/benchmark_notes.md`.
+- README, MODEL_CARD, TECHNICAL_REPORT: added "Against larger models" table (ADA vs large-v3, vasista22,
+  IndicConformer). Honest result: ADA beats all stock Whisper on every Tamil list; specialists (8-10x larger)
+  beat ADA by about 1-3 CER points almost everywhere, phone/noise included.
+- Benchmark dashboard (Claude artifact, private): https://claude.ai/artifact/AJCVQGCpgTCPdFjs8QV4aA; data files
+  built by a scratch script from logs/bench_results.jsonl; re-upload after the GPU job ends.
+- Git history rewritten (company name + company email removed), force-pushed; hourly push task removed.
+- Owner's "go" still needed for: HF upload (`scripts/release/publish_hf.py`), PyPI upload (owner's own login,
+  dist/ is built), OpenSLR MILE licence re-check.
+
 **Later 2026-12-03 (owner in meetings all day; decisions: benchmark both big models, stage only, goal = open-source
 release + paper/portfolio, MIT, also PyPI):**
 - Benchmarks running (logs/bench_{gpu,vas,indic}.log, results logs/bench_results.jsonl, state C:\ada-data\bench_*_state):

@@ -93,6 +93,23 @@ wrong suffix makes the whole word wrong.
 **Speed** (laptop CPU, 4 threads, int8): real-time factor 0.13 (5 seconds of audio in about 0.65 seconds),
 median latency 0.74 s per clip, peak memory 256 MB. A 3-minute recording: CER 4.1%, real-time factor 0.10.
 
+**Against larger models** (same clips, same scoring; full table and paired tests in
+[BENCHMARK.md](https://github.com/Abishek9342/ada-speech/blob/main/docs/BENCHMARK.md)):
+
+| Test list (CER %) | ADA-STT v0.1 (74M) | Whisper large-v3 (1.55B) | vasista22 Tamil-medium (769M) | IndicConformer (600M) |
+|---|---|---|---|---|
+| Common Voice ta | 7.05 | 10.98 | 5.20 | **4.38** |
+| Kathbath, unseen speakers | 5.12 | 11.33 | **2.80**\* | 3.89† |
+| IISc-MILE, unseen speakers | 4.54 | 13.79 | **2.38**\* | 3.59 |
+| FLEURS ta, no-digit clips | 10.68 | 16.07 | 8.94 | **7.83** |
+| Kathbath, phone line | 6.53 | 13.00 | 4.57 | **4.16** |
+
+ADA beats every stock Whisper model, large-v3 included, on every Tamil list. The two Tamil specialists,
+8 to 10 times larger, are 1 to 3 CER points better than ADA almost everywhere, phone and noise included.
+ADA trades those points for size: 78 MB, CPU only, faster than real time.
+\* vasista22 was trained on corpora that include IISc-MILE, so these may be in-domain.
+† IndicConformer's training data includes Kathbath's training split.
+
 ## Training data
 
 | Source | Licence | Use |

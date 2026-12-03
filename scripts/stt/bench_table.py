@@ -68,6 +68,7 @@ def main() -> None:
     p.add_argument("--in", dest="inp", type=Path, nargs="+", required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--title", default="Benchmark results")
+    p.add_argument("--notes", type=Path, help="markdown file appended after the tables")
     a = p.parse_args()
     res = load(a.inp)
     models = [m for m in NAMES if any(k[1] == m for k in res)]
@@ -81,7 +82,7 @@ def main() -> None:
         vals = [v for _, v in cells if v is not None]
         if not vals:
             continue
-        best = min(vals)
+        best = min(vals) if len(vals) > 1 else None  # no "best" with nothing to compare
         lines.append(f"| {label} | " + " | ".join(
             (f"**{t}**" if v is not None and v == best else t) for t, v in cells) + " |")
     lines += ["", "## Paired difference against ADA-STT (CER points, same clips)", "",
@@ -99,6 +100,8 @@ def main() -> None:
                 row.append("")
         if any(row):
             lines.append(f"| {label} | " + " | ".join(row) + " |")
+    if a.notes:
+        lines += ["", a.notes.read_text(encoding="utf-8").strip()]
     a.out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {a.out} ({len(models)} models)")
 
