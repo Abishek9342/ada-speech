@@ -1,2 +1,3 @@
 {"model": "models/ada-stt-base-clean4b-ct2", "threads": 4, "clips": 200, "load_s": 0.45, "rtf": 0.18, "latency_p50_s": 0.962, "latency_p95_s": 1.269, "latency_max_s": 9.866, "peak_rss_mb": 248.0, "long_minutes": 3.02, "long_rtf": 0.118, "long_cer": 4.67}
 {"model": "models/ada-stt-base-tamen4c-ct2", "threads": 4, "clips": 200, "load_s": 0.23, "rtf": 0.173, "latency_p50_s": 0.949, "latency_p95_s": 1.256, "latency_max_s": 10.134, "peak_rss_mb": 323.0, "long_minutes": 3.02, "long_rtf": 0.114, "long_cer": 3.86}
+{"model": "models/ada-stt-base-tamen4d-ct2", "threads": 4, "clips": 200, "load_s": 2.49, "rtf": 0.129, "latency_p50_s": 0.74, "latency_p95_s": 1.011, "latency_max_s": 8.564, "peak_rss_mb": 256.0, "long_minutes": 3.02, "long_rtf": 0.097, "long_cer": 4.1}
