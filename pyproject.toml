@@ -5,8 +5,21 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ada-speech"
 version = "0.1.0"
-description = "ADA: lightweight, CPU-friendly encoder-decoder Transformer models for speech-to-text, text-to-speech and text-to-text."
+description = "ADA-STT: fast, CPU-friendly Tamil speech-to-text (Whisper base fine-tune, int8, 78 MB)."
 readme = "README.md"
+authors = [{ name = "ADA contributors" }]
+keywords = ["speech-recognition", "asr", "tamil", "whisper", "faster-whisper", "cpu", "speech-to-text"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Natural Language :: Tamil",
+    "Natural Language :: English",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Speech",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 license = "MIT"  # SPDX string; the table form is deprecated in setuptools (removal Feb 2027)
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
@@ -16,6 +29,12 @@ dependencies = [
     # av 19 removed an argument faster-whisper 1.2.1 still passes (audio decoding fails).
     "av>=11,<19",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Abishek9342/ada-speech"
+Model = "https://huggingface.co/abishek-aiml/ada-stt-tamil-base"
+Documentation = "https://github.com/Abishek9342/ada-speech/blob/main/docs/TECHNICAL_REPORT.md"
+Issues = "https://github.com/Abishek9342/ada-speech/issues"
 
 [project.optional-dependencies]
 # Training on your GPU. Install torch separately first (see docs/SETUP_WINDOWS.md),
@@ -27,6 +46,7 @@ train = [
     "accelerate>=1.0",
     "soundfile>=0.12",
     "librosa>=0.10",
+    "scipy>=1.10",
     "jiwer>=3.0",
     "pyyaml>=6.0",
     "tensorboard>=2.15",
@@ -40,6 +60,7 @@ dev = [
     "pytest>=8.0",
     "soundfile>=0.12",
     "numpy>=1.24",
+    "scipy>=1.10",
     "ruff>=0.5",
     "pyyaml>=6.0",
     "jiwer>=3.0",

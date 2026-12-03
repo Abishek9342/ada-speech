@@ -1,4 +1,4 @@
-# Run 4d chain (2026-12-02): continue run 4c with phone-line + noise augmentation (CRM call robustness), 16,000 steps.
+# Run 4d chain (2026-12-02): continue run 4c with phone-line + noise augmentation (phone-call robustness), 16,000 steps.
 # Waits for the run 4c chain (its evals + speed benchmark) to finish first, so CPU timings stay clean.
 # Re-entrant like run4c.ps1: markers in C:\ada-data\run4d_state; training resumes from its last checkpoint.
 # Steps: wait for run 4c chain -> wait for AC -> train -> export -> paired evals 4c vs 4d (clean + phone/noise) -> table.

@@ -1,6 +1,6 @@
 """Audio degradations for robustness: training-time augmentation and phone/noise test conditions.
 
-The target use is call audio (CRM call summaries), which is 8 kHz narrowband, mu-law coded and often
+Phone calls are a common real-world input: 8 kHz narrowband, mu-law coded and often
 noisy, while all training corpora are clean 16 kHz phone/laptop recordings. These functions take and
 return 16 kHz float32 mono arrays, so the rest of the pipeline is unchanged.
 """

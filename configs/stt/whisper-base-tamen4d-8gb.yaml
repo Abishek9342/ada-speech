@@ -1,5 +1,5 @@
 # ADA-STT base, run 4d (2026-12-02): continue run 4c on the same tamen4c data (~10% English) with
-# phone-line + noise augmentation (src/ada/stt/augment.py) on train clips, for the CRM call target
+# phone-line + noise augmentation (src/ada/stt/augment.py) on train clips, for phone-call audio
 # (8 kHz mu-law, noisy). Dev stays clean. Scored vs 4c on the clean lists AND on telephone / 10 dB noise
 # versions of kb_unseen (evaluate.py --degrade). Ships only if no clean Tamil list gets worse.
 base_model: models/ada-stt-base-tamen4c/final

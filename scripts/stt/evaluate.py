@@ -169,7 +169,7 @@ def main() -> None:
     if bool(args.data) == bool(args.list):
         raise SystemExit("Give exactly one of --data or --list.")
 
-    from ada.stt.inference import Transcriber
+    from ada.stt.baselines import load_model
 
     data = args.data
     names = None
@@ -195,7 +195,8 @@ def main() -> None:
 
         refs = [digits_to_words(t) for t in refs]
     nonspeech = all(not normalize(t) for t in refs)
-    label = str(args.list or data) + (f" [{args.degrade}]" if args.degrade else "")
+    label = (str(args.list or data) + (f" [{args.degrade}]" if args.degrade else "")
+             + (" [digits-as-words]" if args.digits_to_words else ""))
     if args.degrade:
         from faster_whisper import decode_audio
 
@@ -210,7 +211,7 @@ def main() -> None:
         print(f"{'model':45} {'WER %':>7} {'CER %':>7} {'CER 95% CI':>15} {'RTF':>6}")
     first_counts, first_name = None, ""
     for name in args.models:
-        model = Transcriber(name, device=args.device, compute_type=compute_type)
+        model = load_model(name, args.device, compute_type)
         preds, audio_s, elapsed_s = [], 0.0, 0.0
         for r in rows:
             audio = str(data / r["file_name"])

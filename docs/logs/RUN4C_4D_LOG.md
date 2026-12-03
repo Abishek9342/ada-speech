@@ -55,5 +55,5 @@ Still scoring at the time of writing (19:16): FLEURS no-digits, FLEURS digits-as
 
 ## Decision rule
 
-Ship the best of 4c / 4d with no clean Tamil list worse; the phone / noise scores count most (CRM call
+Ship the best of 4c / 4d with no clean Tamil list worse; the phone / noise scores count most (phone-call
 audio is the target). As of 19:16, 4d leads on every phone / noise list and is level on clean Tamil.

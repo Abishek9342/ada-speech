@@ -35,7 +35,7 @@ running when this was written (logs/run4c.log, results -> logs/run4c_results.md)
 continues 4c with augmentation (p 0.3 / 0.3, lr 1e-5, 16k steps, ~4.5 h), exports, and scores 4d vs 4c:
 kb_unseen under telephone / noise10 / telephone_noise, mile_unseen telephone, then all clean lists +
 English + nonspeech. Results -> logs/run4d_results.md. Ship rule: best of 4c/4d with no clean Tamil list
-worse; the phone-condition scores are the CRM-relevant number.
+worse; the phone-condition scores count most.
 
 **4c final (chain done 11:19):** English fixed: Svarah CER 103.0 -> 41.3, FLEURS en 95.3 -> 12.0. Nonspeech
 VAD 0%. Speed (4 threads, idle): RTF 0.173, p50 latency 0.95 s, peak RAM 323 MB; 3-min long audio CER 3.86
@@ -64,10 +64,10 @@ on owner's "go".
   spoken style இருபத்தி/ஆயிரத்தி like our labels) and prepare_data.py (keep digit clips; only ~400 of 202k were
   ever dropped). evaluate.py `--compute-type` (float32 on cpu = quantization check). 81 tests pass. Commits
   66a659c, b554d15 (local, not pushed).
-- Work OneDrive allowed (owner's manager approved): `OneDrive - [company]\ADA-data-archive`.
+- Work OneDrive allowed for archives (approved): folder `ADA-data-archive` (exact path in local notes only).
   Archived + verified + local deleted: MILE Tamil raw. Queued (`C:\ada-data\archive_queue*.py`, logs next to
   them): CV ta raw, FLEURS raw, Svarah raw, then old models combo / clean4 / vasista22-hf and combo-ta metadata.
-  Training data (`data/stt`) stays local. Goal noted: [company] CRM call summaries (ta/ml/kn/te).
+  Training data (`data/stt`) stays local.
 - LibriSpeech train-clean-100 downloading to `C:\ada-data\raw\librispeech` (English anchor; needs a prep reader).
 
 **Audit findings (Tamil)**
@@ -104,7 +104,7 @@ on owner's "go".
   (median, p90, max), CER by gender (Kathbath), and a paired bootstrap of every model against the first one
   on the same clips. 4c evals run 4b first, so each list says whether 4c is really better. Smoke test, 40 KB
   clips: 4b vs run 3 = -0.03 points [-0.57, +0.47], no real difference. Still missing (need real data): a
-  Tamil-English code-switch test set and a phone-call test set (CRM), and a missed-entity check (names, numbers).
+  Tamil-English code-switch test set and a phone-call test set, and a missed-entity check (names, numbers).
 - Open: model card speed line needs the idle benchmark; MILE licence to confirm; quant check (float32 vs int8)
   still running (`logs/quant_check.log`); nothing pushed since 42ec6fa.
 

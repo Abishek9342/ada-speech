@@ -1,82 +1,100 @@
-# ADA
+# ADA-STT: Tamil speech-to-text that runs on a laptop CPU
 
-**ADA** is an open-source family of lightweight **encoder-decoder Transformer**
-models for speech and text, built to run **fast and reliably on a plain CPU**.
+**ADA-STT Tamil v0.1** is a small, open Tamil speech recognition model: OpenAI Whisper base (74M
+parameters) fine-tuned on 354 hours of openly licensed Tamil speech, shipped as a **78 MB int8 model** that
+transcribes **about 7 times faster than real time on 4 CPU threads**, with no GPU and no internet.
 
-| Component | Task | Architecture | Status |
-|---|---|---|---|
-| **ADA-STT** | Speech → text | Whisper-style encoder-decoder, fine-tuned | 🚧 in progress |
-| **ADA-TTS** | Text → speech | VITS/Piper-style | 📋 planned |
-| **ADA-T2T** | Text → text (e.g. translation) | T5/mBART-style | 📋 planned |
+- **Accurate:** CER 3-7% on Tamil test sets with unseen speakers, about 3.5x fewer errors than stock
+  Whisper small (a model 3x its size). [Full benchmark](https://github.com/Abishek9342/ada-speech/blob/main/docs/BENCHMARK.md)
+  against Whisper large-v3, large-v3-turbo, a Tamil Whisper-medium and AI4Bharat IndicConformer.
+- **Robust:** trained with simulated phone-line and background-noise audio (CER 6.5% on phone-line audio).
+- **Honest numbers:** fixed test lists, 95% confidence intervals, paired tests, zero train/test leakage.
+- **Open:** MIT licence; trained only on public CC0 / CC BY data; every result is reproducible from this repo.
 
-ADA does not train from scratch. It fine-tunes proven open models on data for a
-specific language or domain, then shrinks them (int8, CTranslate2) so they run
-well on ordinary laptops.
-
-> **Starting work on the laptop?** Follow [docs/logs/LAPTOP_DAY1_PLAN.md](docs/logs/LAPTOP_DAY1_PLAN.md).
-
-## Use it (CPU, no GPU needed)
+## Use it
 
 ```bash
-pip install ada-speech          # once published; for now: pip install -e .
-ada-stt meeting.wav --language ta --stats
+pip install ada-speech
+ada-stt recording.wav                 # Tamil by default; downloads the model once (78 MB)
+ada-stt talk.mp3 --language en        # English also works
 ```
 
 ```python
 from ada.stt import Transcriber
 
-stt = Transcriber("base")          # or a trained ADA model folder / HF repo id
-print(stt.transcribe("meeting.wav", language="ta").text)
+stt = Transcriber("abishek-aiml/ada-stt-tamil-base")   # CPU, int8
+print(stt.transcribe("recording.wav", language="ta").text)
 ```
 
-## Train it (GPU)
+Or with plain faster-whisper:
 
-See [docs/SETUP_WINDOWS.md](docs/SETUP_WINDOWS.md) for the full setup.
+```python
+from faster_whisper import BatchedInferencePipeline, WhisperModel
+
+model = BatchedInferencePipeline(WhisperModel("abishek-aiml/ada-stt-tamil-base", device="cpu", compute_type="int8"))
+segments, _ = model.transcribe("recording.wav", language="ta", beam_size=5, batch_size=4,
+                               chunk_length=15, without_timestamps=True)
+print(" ".join(s.text.strip() for s in segments))
+```
+
+Keep voice activity detection on and use 15-second chunks for long audio (both are the `ada-stt` defaults):
+the model is trained on single sentences.
+
+## Results
+
+CER % (lower is better), laptop CPU, int8, beam 5, VAD on:
+
+| Test list | ADA-STT v0.1 (74M) | Whisper small (244M) | Whisper base (74M) |
+|---|---|---|---|
+| Common Voice ta | **7.05** | 17.90 | 29.00 |
+| Kathbath, unseen speakers | **5.12** | 19.08 | 32.46 |
+| IISc-MILE, unseen speakers | **4.54** | 19.77 | 33.05 |
+| FLEURS ta, no-digit clips | **10.68** | 28.51 | 49.76 |
+| Phone-line audio (Kathbath unseen) | **6.53** | | |
+| Silence / noise clips with any text (VAD on) | **0%** | 0% | 0% |
+
+Speed: real-time factor 0.13 on 4 threads (5 s of audio in about 0.65 s), 0.74 s median latency per clip,
+256 MB RAM. A 3-minute recording: CER 4.1%.
+
+## Documentation
+
+| Document | What is in it |
+|---|---|
+| [Model card](https://github.com/Abishek9342/ada-speech/blob/main/release/MODEL_CARD.md) | use, results, data, limits |
+| [Technical report](https://github.com/Abishek9342/ada-speech/blob/main/docs/TECHNICAL_REPORT.md) | data, training, evaluation, results, speed, limitations |
+| [Benchmark](https://github.com/Abishek9342/ada-speech/blob/main/docs/BENCHMARK.md) | ADA vs Whisper base / small / large-v3 / large-v3-turbo, Tamil Whisper-medium, IndicConformer |
+| [Architecture](https://github.com/Abishek9342/ada-speech/blob/main/docs/ARCHITECTURE.md) | model, inference pipeline, training pipeline |
+| [Datasets](https://github.com/Abishek9342/ada-speech/blob/main/docs/DATASETS.md) | sources, licences, hours, speakers, leak checks |
+| [Evaluation](https://github.com/Abishek9342/ada-speech/blob/main/docs/EVALUATION.md) | test lists, decoding settings, metrics, reproduce commands |
+
+## Train or reproduce it (GPU)
+
+See [docs/SETUP_WINDOWS.md](https://github.com/Abishek9342/ada-speech/blob/main/docs/SETUP_WINDOWS.md).
 
 ```bash
-python scripts/check_gpu.py                                          # 1. GPU works?
-python scripts/stt/prepare_data.py --format commonvoice \
-       --src path/to/cv/ta --out data/stt/cv-ta                      # 2. data
-python scripts/stt/audit_data.py --data data/stt/cv-ta                # 3. check data quality
-python scripts/stt/train.py --config configs/stt/whisper-small-8gb.yaml --smoke   # 4. smoke test
-python scripts/stt/train.py --config configs/stt/whisper-small-8gb.yaml           # 5. real run
-python scripts/stt/export_ct2.py --model models/ada-stt-small/final \
-       --out models/ada-stt-small-ct2                                # 6. make it CPU-fast
-python scripts/stt/evaluate.py --data data/stt/cv-ta/test --language ta \
-       --models small models/ada-stt-small-ct2                       # 7. prove it's better
+pip install -e ".[train,export,dev]"
+python scripts/stt/prepare_data.py --format commonvoice --src path/to/cv/ta --out data/stt/cv-ta
+python scripts/stt/audit_data.py --data data/stt/cv-ta                      # quality + leak gate
+python scripts/stt/train.py --config configs/stt/whisper-base-tamen4d-8gb.yaml
+python scripts/stt/export_ct2.py --model models/ada-stt-base-tamen4d/final --out models/ada-stt-ct2
+python scripts/stt/evaluate.py --list evals/kb_unseen_test_500.txt --language ta --models models/ada-stt-ct2
 ```
 
-## Project layout
+## Project
+
+ADA is an open family of small, CPU-friendly encoder-decoder models. ADA-STT Tamil is the first release;
+other South Indian languages and text-to-speech / translation models are planned.
 
 ```
-src/ada/
-  text.py            text normalization + WER (shared by training and eval)
-  stt/inference.py   CPU inference (faster-whisper, int8)
-  stt/audit.py       data-quality checks (leakage, bad transcripts, scripts)
-  stt/cli.py         `ada-stt` command
-  tts/, t2t/         planned components
-scripts/
-  check_gpu.py       verify PyTorch + CUDA on the training machine
-  stt/prepare_data.py  Common Voice / FLEURS / IISc-MILE / CSV -> metadata.csv
-                       (+ duration, speaker; train-only quality filters)
-  stt/audit_data.py  data-quality report before training
-  stt/train.py       fine-tune Whisper on your GPU
-  stt/export_ct2.py  convert to int8 CTranslate2 for CPU
-  stt/evaluate.py    WER + CER + real-time factor on CPU (saves transcripts)
-configs/stt/         whisper-base-8gb (v0.1), whisper-small-8gb, smoke-tiny-cpu (no GPU)
-docs/                setup guide, roadmap, Tamil data plan (DATA_TAMIL.md),
-                     baseline results (BASELINES.md)
-tests/               fast tests, no GPU or model downloads
+src/ada/        text normalisation, Tamil numbers, STT inference, augmentation, CLI
+scripts/stt/    prepare, audit, combine, train, export, evaluate, speed benchmark
+evals/          fixed, seeded test clip lists
+configs/stt/    one YAML per training run
+release/        model card, Hugging Face Space demo
+docs/           technical report, benchmark, architecture, datasets, evaluation
 ```
 
-## Goals for v0.1 (definition of done)
+## Licence
 
-- Beats stock Whisper of the same size on the chosen language's test set (WER).
-- Faster than real time (RTF < 1.0) on a 4-core laptop CPU.
-- Model download under ~150 MB.
-- `pip install` and transcribe in three lines.
-- Honest model card: data, licence, WER, known failure cases.
-
-## License
-
-Code: MIT. Each released model also states the licences of its base model and data.
+Code and model weights: **MIT** (same as OpenAI Whisper). Training data: Mozilla Common Voice (CC0),
+AI4Bharat Kathbath (CC BY 4.0), IISc-MILE Tamil (CC BY 2.0), LibriSpeech (CC BY 4.0). Please credit them.

@@ -29,3 +29,5 @@ outputs/
 Thumbs.db
 
 logs/run4c_transcripts/
+
+.venv*/
