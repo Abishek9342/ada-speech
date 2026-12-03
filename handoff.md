@@ -1,5 +1,17 @@
 # Handoff: ada-speech
 
+## 2026-12-03 (release prep for 4d; NOT published, owner said hold)
+
+- Speed bench 4d (4 threads, 200 clips, logs/speed.jsonl): RTF 0.129, p50 0.74 s, peak 256 MB; 3-min audio
+  CER 4.1, RTF 0.097.
+- release/MODEL_CARD.md now = 4d: all Tamil lists, phone/noise table, English line, speed line, LibriSpeech +
+  Svarah rows, FLEURS stock-Whisper footnote (scored before 15 s chunking).
+- MILE licence: OpenSLR was down (connection refused). Our day-1 notes from the OpenSLR 127 page say
+  **CC BY 2.0**; the card wrongly said 4.0, fixed to 2.0. Re-check https://www.openslr.org/127/ once it is up.
+- scripts/release/publish_hf.py now defaults to models/ada-stt-base-tamen4d-ct2; dry run OK (8 files, 81 MB).
+- Still open before publishing: owner's "go"; OpenSLR page re-check; ideally a few real (anonymised, private)
+  call clips as a sanity check.
+
 ## 2026-12-02 (laptop, morning: run 4c results, run 4d queued)
 
 **Owner decision:** do NOT publish yet; "the model has to be more confident, make it stronger" first.

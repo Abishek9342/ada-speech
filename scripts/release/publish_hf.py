@@ -1,7 +1,7 @@
 """Publish an ADA-STT CTranslate2 model to the Hugging Face Hub (owner runs this at launch).
 
-    python scripts/release/publish_hf.py --model models/ada-stt-base-clean4b-ct2            # dry run
-    python scripts/release/publish_hf.py --model models/ada-stt-base-clean4b-ct2 --push     # upload
+    python scripts/release/publish_hf.py --model models/ada-stt-base-tamen4d-ct2            # dry run
+    python scripts/release/publish_hf.py --model models/ada-stt-base-tamen4d-ct2 --push     # upload
 
 Stages <model>/* + release/MODEL_CARD.md (as README.md) in a temp folder, checks the files
 faster-whisper needs, then uploads to --repo. Uses the token from `huggingface-cli login`.
@@ -31,7 +31,7 @@ def stage(model: Path, card: Path, out: Path) -> list[str]:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", required=True, type=Path)
+    p.add_argument("--model", type=Path, default=ROOT / "models" / "ada-stt-base-tamen4d-ct2")
     p.add_argument("--repo", default="abishek-aiml/ada-stt-tamil-base")
     p.add_argument("--card", type=Path, default=ROOT / "release" / "MODEL_CARD.md")
     p.add_argument("--private", action="store_true", help="create the repo private (review first)")
