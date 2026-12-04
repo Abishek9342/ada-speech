@@ -186,6 +186,49 @@ def from_commonvoice(src: Path) -> dict[str, list[Row]]:
     return splits
 
 
+def _cv_gender(g: str) -> str:
+    g = (g or "").lower()
+    return "female" if g.startswith("female") else "male" if g.startswith("male") else ""
+
+
+def from_commonvoice_accent(src: Path, accent: str, holdout_speakers: int = 16,
+                            max_per_speaker: int = 0) -> dict[str, list[Row]]:
+    """Common Voice, one accent group only (e.g. English 'India and South Asia').
+
+    Reads validated.tsv (every validated clip, far more than train.tsv) and keeps rows whose
+    `accents` field contains `accent` (case-insensitive). Mozilla's own dev/test are not used:
+    `holdout_speakers` speakers of known gender (closest to the median clip count, genders
+    alternating) become unseen-speaker dev/ and test/, as for Kathbath. `max_per_speaker` caps
+    train clips per speaker (a few CV speakers record thousands of clips); 0 = no cap.
+    Labels are lowercased to match the LibriSpeech English already in training.
+    """
+    clips = src / "clips"
+    want = accent.lower()
+    rows = [r for r in _read_tsv(src / "validated.tsv") if want in (r.get("accents") or "").lower()]
+    if not rows:
+        raise SystemExit(f"No validated.tsv rows with accent containing {accent!r} under {src}.")
+    spk: dict[str, list] = {}
+    for r in rows:
+        s = spk.setdefault(f"cv_{r['client_id'][:16]}", [0, _cv_gender(r.get("gender", ""))])
+        s[0] += 1
+    no_gender = {s for s, (_, g) in spk.items() if not g}
+    held = pick_holdout({s: (c, g) for s, (c, g) in spk.items()}, no_gender, holdout_speakers)
+    split_of = dev_test_split(held)
+    print(f"  {len(rows)} clips, {len(spk)} speakers with accent {accent!r}; holding out "
+          + ", ".join(f"{s}({spk[s][1][:1]},{spk[s][0]})" for s in held))
+    splits: dict[str, list[Row]] = {}
+    per_spk: dict[str, int] = {}
+    for r in rows:
+        s = f"cv_{r['client_id'][:16]}"
+        split = split_of.get(s, "train")
+        if split == "train" and max_per_speaker:
+            per_spk[s] = per_spk.get(s, 0) + 1
+            if per_spk[s] > max_per_speaker:
+                continue
+        splits.setdefault(split, []).append((clips / r["path"], r["sentence"].lower(), s))
+    return splits
+
+
 # FLEURS .tsv files have no header. Columns:
 # id, file_name, raw_transcription, transcription, characters, num_samples, gender
 FLEURS_COLUMNS = ["id", "file_name", "raw_transcription", "transcription", "characters",
@@ -615,8 +658,13 @@ def apply_filters(splits: dict[str, list[Row]], drop_digit_clips: bool,
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--format", required=True,
-                   choices=["commonvoice", "fleurs", "mile", "kathbath", "svarah", "indicvoices",
-                            "librispeech", "csv"])
+                   choices=["commonvoice", "commonvoice-accent", "fleurs", "mile", "kathbath", "svarah",
+                            "indicvoices", "librispeech", "csv"])
+    p.add_argument("--cv-accent", default=None,
+                   help="commonvoice-accent: keep validated.tsv rows whose accents contain this text, "
+                        "e.g. 'India and South Asia'")
+    p.add_argument("--cv-max-per-speaker", type=int, default=0,
+                   help="commonvoice-accent: cap train clips per speaker (0 = no cap)")
     p.add_argument("--src", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
     p.add_argument("--test-fraction", type=float, default=0.1, help="csv format only")
@@ -652,6 +700,11 @@ def main() -> None:
 
     if args.format == "commonvoice":
         splits = from_commonvoice(args.src)
+    elif args.format == "commonvoice-accent":
+        if not args.cv_accent:
+            raise SystemExit("--format commonvoice-accent needs --cv-accent")
+        splits = from_commonvoice_accent(args.src, args.cv_accent, args.holdout_speakers,
+                                         args.cv_max_per_speaker)
     elif args.format == "fleurs":
         splits = from_fleurs(args.src)
     elif args.format == "mile":

@@ -75,8 +75,18 @@ def main() -> None:
 
     for name in args.models:
         t0 = time.perf_counter()
-        model = Transcriber(name, device="cpu", compute_type="int8", cpu_threads=args.threads)
+        if name.startswith("indicconformer"):
+            import torch
+
+            from ada.stt.baselines import IndicConformer
+
+            torch.set_num_threads(args.threads)  # its ONNX sessions may still use their own pool
+            model = IndicConformer(name)
+        else:
+            model = Transcriber(name, device="cpu", compute_type="int8", cpu_threads=args.threads)
         load_s = time.perf_counter() - t0
+        disk = Path(name)
+        disk_mb = round(sum(p.stat().st_size for p in disk.rglob("*") if p.is_file()) / 1e6) if disk.is_dir() else None
         lat, audio_s = [], 0.0
         for r in rows:
             res = model.transcribe(str(data / r["file_name"]), language=args.language, beam_size=5)
@@ -84,7 +94,7 @@ def main() -> None:
             audio_s += res.audio_seconds
         lat.sort()
         out = {"model": name, "threads": args.threads, "clips": len(rows),
-               "load_s": round(load_s, 2), "rtf": round(sum(lat) / audio_s, 3),
+               "load_s": round(load_s, 2), "disk_mb": disk_mb, "rtf": round(sum(lat) / audio_s, 3),
                "latency_p50_s": round(lat[len(lat) // 2], 3),
                "latency_p95_s": round(lat[int(0.95 * (len(lat) - 1))], 3),
                "latency_max_s": round(lat[-1], 3), "peak_rss_mb": round(rss_mb(), 0)}

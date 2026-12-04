@@ -368,3 +368,31 @@ def test_indicvoices_is_reachable_from_the_command_line(tmp_path, monkeypatch):
                                      "--out", str(out), "--holdout-speakers", "2"])
     prep.main()
     assert (out / "test-known" / "metadata.csv").exists() and (out / "dev" / "metadata.csv").exists()
+
+
+def test_commonvoice_accent_keeps_one_accent_and_holds_out_unseen_speakers(tmp_path):
+    src = tmp_path / "cv_en"
+    (src / "clips").mkdir(parents=True)
+    head = "client_id\tpath\tsentence\tgender\taccents\n"
+    lines = []
+    for i in range(8):  # 8 Indian-accent speakers, alternating gender, 5 clips each
+        g = "female_feminine" if i % 2 else "male_masculine"
+        for k in range(5):
+            lines.append(f"spk{i:02d}{'x' * 14}\tc{i}_{k}.mp3\tHello There {i} {k}\t{g}\tIndia and South Asia (India, Pakistan, Sri Lanka)")
+    lines.append("us000000000000000000\tus.mp3\tAn American Clip\tmale\tUnited States English")
+    lines.append("nog00000000000000000\tng.mp3\tNo Gender Given\t\tIndia and South Asia (India)")
+    (src / "validated.tsv").write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
+    splits = prep.from_commonvoice_accent(src, "india and south asia", holdout_speakers=4, max_per_speaker=3)
+    every = [r for rows in splits.values() for r in rows]
+    assert not any("american" in r[1] for r in every)  # other accents dropped
+    assert all(r[1] == r[1].lower() for r in every)  # lowercased like LibriSpeech
+    train_spk = {r[2] for r in splits["train"]}
+    held = {r[2] for s in ("dev", "test") for r in splits[s]}
+    assert held and not (held & train_spk)  # unseen speakers
+    assert "cv_nog0000000000000" not in held  # unknown gender is never held out
+    per = {}
+    for r in splits["train"]:
+        per[r[2]] = per.get(r[2], 0) + 1
+    assert max(per.values()) <= 3  # per-speaker cap on train only
+    assert all(len([r for r in splits[s] if r[2] == spk]) == 5 for s in ("dev", "test")
+               for spk in {r[2] for r in splits[s]})
