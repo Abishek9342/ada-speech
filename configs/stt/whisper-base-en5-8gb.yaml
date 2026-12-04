@@ -1,0 +1,46 @@
+# ADA-STT base English, run 5 (planned 2026-12-04): a separate Indian-English model, Tamil untouched.
+# Why: run 4e mixed Indian English into the Tamil model. English improved a lot (Svarah CER 44.2 -> 19.6)
+# but stayed far from stock Whisper base (5.9), and four Tamil lists got slightly worse (two of them
+# significantly). At 74M parameters one model trades Tamil for English, so English gets its own model.
+# Start: stock Whisper base, which already scores Svarah 5.9 / FLEURS en 4.0 CER.
+# Data: data/stt/en5 = Common Voice 26.0 English 'India and South Asia' (CC0, 61k clips, speaker-disjoint
+# official splits, max 400 clips per speaker) + all of LibriSpeech train-clean-100 in libri-en (28.5k) as
+# a clear read-speech anchor so FLEURS-style English is not lost. Same phone/noise augmentation.
+# Low learning rate: stock base is already good at English; this adapts accents, it does not relearn.
+# Ship rule: Svarah CER <= 8 AND FLEURS en <= 5, and no English list worse than stock base (paired test).
+base_model: openai/whisper-base
+language: english
+task: transcribe
+data_dir: data/stt/en5
+output_dir: models/ada-stt-base-en5
+eval_per_source: 800
+metric_for_best_model: cer
+
+spec_augment:
+  mask_time_prob: 0.05
+  mask_time_length: 10
+  mask_feature_prob: 0.05
+  mask_feature_length: 10
+
+per_device_train_batch_size: 16
+per_device_eval_batch_size: 16
+gradient_accumulation_steps: 1
+gradient_checkpointing: true
+bf16: true
+fp16: false
+
+learning_rate: 1.0e-5
+warmup_steps: 500
+max_steps: 10000              # ~89k clips x 16 = ~1.8 epochs; dev CER picks the checkpoint
+eval_steps: 1000
+save_steps: 1000
+save_total_limit: 2
+logging_steps: 50
+generation_max_length: 225
+max_audio_seconds: 30
+dataloader_num_workers: 0
+seed: 42
+
+augment:
+  p_telephone: 0.3
+  p_noise: 0.3

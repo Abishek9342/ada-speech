@@ -1,5 +1,28 @@
 # Handoff: ada-speech
 
+## 2026-12-04 (English push: run 4e rejected, run 5 English model chained; CPU speed comparison)
+
+- **CPU speed comparison DONE** (scripts/laptop/speed_compare.ps1, logs/speed_compare.jsonl; 4 threads, 200 kb
+  unseen clips): RTF ADA 0.17 / IndicConformer 0.24 / large-v3-turbo 1.07 / vasista22 1.19 / large-v3 1.65.
+  Disk ADA 81 MB, vasista22 1,529 MB; RAM ADA 185 MB, vasista22 901, turbo 921, large-v3 1,665. IndicConformer
+  size/RAM NOT captured (HF cache load, psutil NaN): open. Table now in TECHNICAL_REPORT §7, README line.
+- **Data:** CV 26.0 South Asian English subset (MDC, 3.83 GB, owner downloaded) -> C:\ada-data\raw\cv-en-in;
+  prepare_data `commonvoice-accent` reads its train/dev/test.tsv (official speaker-disjoint splits), cap 400/speaker:
+  data/stt/cv-en-in train 61,366 / dev 6,533 / test 3,864. The Downloads tar.gz can be deleted.
+- **Run 4e** (4d + 57k CV India + 11k LibriSpeech, 16k steps, best dev @4k): English Svarah 44.2 -> 19.6, CV India
+  30.8 -> 10.9, FLEURS en 12.7 -> 11.8 (all significant) but Tamil CV +0.36 and MILE unseen +0.23 (significant),
+  kb unseen +0.18 (p 0.03). FAILS the ship rule (Svarah <= 8, FLEURS en <= 5, no Tamil worse). **4d stays v0.1.**
+  Results: logs/run4e_results.jsonl / .md (FLEURS ta, digits, degraded, non-speech were still scoring at 18:35).
+- **Run 5** = separate English model from stock openai/whisper-base (config whisper-base-en5-8gb.yaml, lr 1e-5,
+  10k steps, phone/noise aug). Data data/stt/en5 built + audited 18:35: train 85,770 (cv-en-in 57,231 +
+  libri-en 28,539), dev 6,456 CV India, LEAK CHECK PASS. Chain scripts/laptop/run5.ps1 (state C:\ada-data\run5_state,
+  log logs/run5.log) started 18:36, waits for "RUN 4E DONE", then train -> export models/ada-stt-base-en5-ct2 ->
+  paired evals stock `base` vs en5 (Svarah, FLEURS en, CV India, Svarah phone/noise, non-speech).
+  Ship rule: Svarah <= 8, FLEURS en <= 5, no English list worse than stock base.
+- Docs: README, MODEL_CARD, TECHNICAL_REPORT (4e paragraph + speed table), EVALUATION updated.
+- Open: run 5 verdict; IndicConformer size/RAM; owner's go for HF / PyPI (4d); OpenSLR MILE licence re-check.
+  Known: en5 labels are lower-case, no punctuation (CV prep lowercases), so English output has no casing.
+
 ## 2026-12-03 (release prep for 4d; NOT published, owner said hold)
 
 - Speed bench 4d (4 threads, 200 clips, logs/speed.jsonl): RTF 0.129, p50 0.74 s, peak 256 MB; 3-min audio

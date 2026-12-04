@@ -82,6 +82,9 @@ Idle laptop CPU (Intel i7-13645HX), **4 threads** (a modest laptop), int8, 200 c
 | Peak RAM | resident memory of the process |
 | Long audio | 25 test clips joined into one 3-minute file, transcribed end to end; CER and RTF |
 
+The comparison models are measured the same way, one process per model, by `scripts/laptop/speed_compare.ps1`
+(results in `logs/speed_compare.jsonl`, table in the technical report, section 7).
+
 ## 7. Reproduce
 
 ```bash

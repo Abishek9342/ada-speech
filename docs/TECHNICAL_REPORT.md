@@ -62,6 +62,18 @@ Each stage was accepted only if, in a paired test on the same clips, no clean Ta
 |---|---|---|---|
 | 4b -> 4c | not measured | 4 better, 2 equal | FLEURS en 95.3 -> 12.0, Svarah 103 -> 41 |
 | 4c -> 4d | all 4 better (-0.3 to -1.3 CER points) | 1 better, 7 equal | slightly worse (FLEURS en +0.7) |
+| 4d -> 4e (rejected) | not needed (rejected on clean lists) | 2 worse, 1 borderline, 2 equal | Svarah 44.2 -> 19.6, FLEURS en 12.7 -> 11.8 |
+
+**Run 4e: an Indian-English experiment, not shipped.** 4e continued 4d for 16,000 steps with Indian-accented
+English at about 25% of the training clips: 57,231 clips from Common Voice 26.0 English, accent group "India and
+South Asia" (CC0, Mozilla's official speaker-disjoint splits, at most 400 clips per speaker), plus 11,000
+LibriSpeech clips. Every English test sentence was removed from training, and the leak check passed. English
+improved a lot: Svarah CER 44.2 -> 19.6, Common Voice India test 30.8 -> 10.9, FLEURS en 12.7 -> 11.8 (all
+significant in the paired test). But it stayed far from stock Whisper base (Svarah 5.9, FLEURS en 4.0), and
+Tamil got slightly worse: Common Voice +0.36 and IISc-MILE unseen +0.23 CER points (both significant), and
+Kathbath unseen +0.18 (borderline). At 74M parameters one model trades Tamil accuracy for English. 4d stays
+the release. English gets its own model instead (run 5: Indian English fine-tuned from stock Whisper base,
+config `configs/stt/whisper-base-en5-8gb.yaml`).
 
 ## 5. Evaluation protocol
 
@@ -122,12 +134,28 @@ Idle laptop CPU (i7-13645HX), 4 threads, int8, 200 clips:
 | 3-minute recording | CER 4.1%, RTF 0.10 |
 | int8 vs float32 accuracy | 5.64 vs 5.59 CER (Kathbath unseen, 4b): 0.05 points |
 
+**Against the comparison models on the same CPU** (4 threads, 200 Kathbath unseen clips, one process per
+model, int8 where the runtime allows; `scripts/laptop/speed_compare.ps1`, `logs/speed_compare.jsonl`):
+
+| Model | Real-time factor | Median latency | Size on disk | Peak RAM | 3-min recording CER |
+|---|---|---|---|---|---|
+| **ADA-STT v0.1** (74M, int8) | **0.17** | **1.0 s** | **81 MB** | **185 MB** | 4.1 |
+| IndicConformer (600M) | 0.24 | 1.6 s | not measured | not measured | 3.6 |
+| vasista22 Tamil-medium (769M, int8) | 1.19 | 6.7 s | 1,529 MB | 901 MB | 2.4 |
+| Whisper large-v3-turbo (809M, int8) | 1.07 | 6.1 s | | 921 MB | 22.8 |
+| Whisper large-v3 (1.55B, int8) | 1.65 | 10.2 s | | 1,665 MB | 9.5 |
+
+The three large Whisper-family models run slower than real time on this CPU. IndicConformer is close to ADA
+in speed; its size and memory were not captured (loaded through its own runtime). ADA's numbers here are from
+the same run as the others, so they differ slightly from the idle-laptop table above.
+
 ## 8. Limitations
 
 - Trained on read and prompted speech. Conversational speech, overlapping speakers, strong regional
   dialects and real telephone recordings are not yet tested (phone and noise results are simulated).
 - Code-mixed Tamil-English in one sentence is not yet measured.
-- Indian-accented English is weak (Svarah CER 43.5); clear English works (FLEURS en 12.7).
+- Indian-accented English is weak (Svarah CER 43.5); clear English works (FLEURS en 12.7). Mixing more
+  Indian English into this model (run 4e) cost Tamil accuracy, so a separate English model is in training.
 - Numbers are written as Tamil words; there is no punctuation or capitalisation.
 - Common Voice Tamil is dominated by a few volunteer voices; per-speaker spread is reported to catch this.
 
