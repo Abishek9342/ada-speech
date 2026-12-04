@@ -62,7 +62,7 @@ Each stage was accepted only if, in a paired test on the same clips, no clean Ta
 |---|---|---|---|
 | 4b -> 4c | not measured | 4 better, 2 equal | FLEURS en 95.3 -> 12.0, Svarah 103 -> 41 |
 | 4c -> 4d | all 4 better (-0.3 to -1.3 CER points) | 1 better, 7 equal | slightly worse (FLEURS en +0.7) |
-| 4d -> 4e (rejected) | not needed (rejected on clean lists) | 2 worse, 1 borderline, 2 equal | Svarah 44.2 -> 19.6, FLEURS en 12.7 -> 11.8 |
+| 4d -> 4e (rejected) | all 4 worse (+0.3 to +0.5 CER points) | 2 worse, 1 borderline, 2 equal | Svarah 44.2 -> 19.6, FLEURS en 12.7 -> 11.8 |
 
 **Run 4e: an Indian-English experiment, not shipped.** 4e continued 4d for 16,000 steps with Indian-accented
 English at about 25% of the training clips: 57,231 clips from Common Voice 26.0 English, accent group "India and

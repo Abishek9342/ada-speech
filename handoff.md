@@ -12,7 +12,9 @@
 - **Run 4e** (4d + 57k CV India + 11k LibriSpeech, 16k steps, best dev @4k): English Svarah 44.2 -> 19.6, CV India
   30.8 -> 10.9, FLEURS en 12.7 -> 11.8 (all significant) but Tamil CV +0.36 and MILE unseen +0.23 (significant),
   kb unseen +0.18 (p 0.03). FAILS the ship rule (Svarah <= 8, FLEURS en <= 5, no Tamil worse). **4d stays v0.1.**
-  Results: logs/run4e_results.jsonl / .md (FLEURS ta, digits, degraded, non-speech were still scoring at 18:35).
+  Results: logs/run4e_results.jsonl / .md, all done 21:17: FLEURS ta all / no-digit / digit-words equal; phone and
+  noise lists ALL worse (kb phone +0.33, noise10 +0.46, phone+noise +0.50, MILE phone +0.32, all p<0.01);
+  non-speech 0%. Results mail sent 21:2x. Run 5 training started 21:21 (PID 67536).
 - **Run 5** = separate English model from stock openai/whisper-base (config whisper-base-en5-8gb.yaml, lr 1e-5,
   10k steps, phone/noise aug). Data data/stt/en5 built + audited 18:35: train 85,770 (cv-en-in 57,231 +
   libri-en 28,539), dev 6,456 CV India, LEAK CHECK PASS. Chain scripts/laptop/run5.ps1 (state C:\ada-data\run5_state,
