@@ -396,3 +396,22 @@ def test_commonvoice_accent_keeps_one_accent_and_holds_out_unseen_speakers(tmp_p
     assert max(per.values()) <= 3  # per-speaker cap on train only
     assert all(len([r for r in splits[s] if r[2] == spk]) == 5 for s in ("dev", "test")
                for spk in {r[2] for r in splits[s]})
+
+
+def test_commonvoice_accent_uses_official_disjoint_splits(tmp_path):
+    src = tmp_path / "cv_sa"
+    (src / "clips").mkdir(parents=True)
+    head = "client_id\tpath\tsentence\tgender\taccents\n"
+    acc = "India and South Asia (India, Pakistan, Sri Lanka)"
+    def tsv(name, spk, n):
+        (src / f"{name}.tsv").write_text(head + "".join(
+            f"{spk}{'x' * 16}\t{name}{k}.mp3\tSome Words {k}\t\t{acc}\n" for k in range(n)), encoding="utf-8")
+    tsv("train", "a", 5)
+    tsv("dev", "b", 2)
+    tsv("test", "c", 3)
+    splits = prep.from_commonvoice_accent(src, "India and South Asia", max_per_speaker=4)
+    assert {k: len(v) for k, v in splits.items()} == {"train": 4, "dev": 2, "test": 3}
+    assert splits["test"][0][1] == "some words 0"
+    tsv("test", "a", 1)  # a train speaker in test -> refused
+    with pytest.raises(SystemExit):
+        prep.from_commonvoice_accent(src, "India and South Asia")

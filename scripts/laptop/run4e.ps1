@@ -1,6 +1,6 @@
 ﻿# Run 4e chain (planned 2026-12-04): ADA strong in Indian English + Tamil. Continue run 4d with Common Voice
 # English 'India and South Asia' (+ a smaller LibriSpeech anchor) at ~25-30% of training audio, 16,000 steps.
-# Starts only when C:\ada-data\raw\cv-en-in holds validated.tsv + clips (scripts/stt/cv_accent_extract.py).
+# Starts only when C:\ada-data\raw\cv-en-in holds validated.tsv or train/dev/test.tsv + clips (MDC accent subset).
 # Re-entrant: markers in C:\ada-data\run4e_state; training resumes from its last checkpoint.
 # Steps: prep cv-en-in -> audit -> combine tamen4e -> audit vs every test set -> train -> export ->
 # paired evals 4d vs 4e (Tamil clean + phone/noise, English Svarah / FLEURS en / CV India test) -> table.
@@ -99,7 +99,7 @@ function Invoke-Training([string]$name, [string]$config) {
 
 Write-Log "=== RUN 4E START (PID $PID)"
 $raw = 'C:\ada-data\raw\cv-en-in'
-while (-not ((Test-Path "$raw\validated.tsv") -and (Get-ChildItem "$raw\clips" -ErrorAction SilentlyContinue | Select-Object -First 1))) {
+while (-not (((Test-Path "$raw\validated.tsv") -or (Test-Path "$raw\train.tsv")) -and (Get-ChildItem "$raw\clips" -ErrorAction SilentlyContinue | Select-Object -First 1))) {
     Start-Sleep -Seconds 600 }
 $tests = @('data/stt/cv2-ta/test', 'data/stt/kb2-ta/test', 'data/stt/kb2-ta/test-known', 'data/stt/mile2-ta/test',
            'data/stt/mile2-ta/test-known', 'data/stt/fleurs-ta/test', 'data/stt/svarah-en/test', 'data/stt/fleurs-en/test')
@@ -151,3 +151,4 @@ if ($ok) {
 }
 Write-Log "=== RUN 4E DONE (ok=$ok)"
 Remove-Item $lock -Force -ErrorAction SilentlyContinue
+

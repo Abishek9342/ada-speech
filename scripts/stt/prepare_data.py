@@ -191,6 +191,34 @@ def _cv_gender(g: str) -> str:
     return "female" if g.startswith("female") else "male" if g.startswith("male") else ""
 
 
+def _commonvoice_accent_splits(src: Path, want: str, max_per_speaker: int) -> dict[str, list[Row]]:
+    """An accent subset shipped as train/dev/test.tsv (Mozilla Data Collective's curated accent sets,
+    e.g. CV 26.0 South Asian English): Mozilla's splits are speaker-disjoint, so they are kept (checked
+    here). Most speakers there have only a few clips, so holding out by median count would leave a tiny test."""
+    splits: dict[str, list[Row]] = {}
+    per_spk: dict[str, int] = {}
+    for split in ("train", "dev", "test"):
+        if not (src / f"{split}.tsv").exists():
+            continue
+        for r in _read_tsv(src / f"{split}.tsv"):
+            if want not in (r.get("accents") or "").lower():
+                continue
+            s = f"cv_{r['client_id'][:16]}"
+            if split == "train" and max_per_speaker:
+                per_spk[s] = per_spk.get(s, 0) + 1
+                if per_spk[s] > max_per_speaker:
+                    continue
+            splits.setdefault(split, []).append((src / "clips" / r["path"], r["sentence"].lower(), s))
+    spk = {k: {r[2] for r in v} for k, v in splits.items()}
+    shared = (spk.get("train", set()) & (spk.get("dev", set()) | spk.get("test", set()))) | (
+        spk.get("dev", set()) & spk.get("test", set()))
+    if shared:
+        raise SystemExit(f"Common Voice splits share {len(shared)} speakers: not usable as unseen-speaker tests.")
+    print("  official speaker-disjoint splits: " + ", ".join(f"{k} {len(v)} clips / {len(spk[k])} speakers"
+                                                           for k, v in splits.items()))
+    return splits
+
+
 def from_commonvoice_accent(src: Path, accent: str, holdout_speakers: int = 16,
                             max_per_speaker: int = 0) -> dict[str, list[Row]]:
     """Common Voice, one accent group only (e.g. English 'India and South Asia').
@@ -204,6 +232,8 @@ def from_commonvoice_accent(src: Path, accent: str, holdout_speakers: int = 16,
     """
     clips = src / "clips"
     want = accent.lower()
+    if not (src / "validated.tsv").exists() and (src / "train.tsv").exists():
+        return _commonvoice_accent_splits(src, want, max_per_speaker)
     rows = [r for r in _read_tsv(src / "validated.tsv") if want in (r.get("accents") or "").lower()]
     if not rows:
         raise SystemExit(f"No validated.tsv rows with accent containing {accent!r} under {src}.")
