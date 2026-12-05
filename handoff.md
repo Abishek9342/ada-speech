@@ -11,8 +11,11 @@
   clips (scratch script, saved transcripts): Svarah 5.41 vs 5.35 (tie), FLEURS 4.07 vs 3.56 (worse, p 0.01),
   CV India better (-1.17), Svarah phone/noise ties, phone+noise better (-1.44).
 - Verdict: no ADA English model ships; docs say "use stock Whisper for English". 4d remains the Tamil release.
-- Open idea (owner to decide): route `--language en` in the ada-stt CLI to stock Whisper base automatically. Any
-  future English run needs digit labels + conversational Indian English data, not read CV prompts.
+- DONE (owner said yes): `ada-stt --language en` now loads stock Whisper base unless --model is given;
+  `--english-model small` overrides; `--stats` prints the model used; auto-detect stays on ADA. src/ada/stt/cli.py
+  `pick_model`, 2 new tests (93 pass, ruff clean); checked end to end on a Svarah clip (base, RTF 0.11) and a
+  Kathbath clip (4d). README + model card usage lines updated. dist/ wheel NOT rebuilt yet: rebuild before PyPI.
+- Any future English run needs digit labels + conversational Indian English data, not read CV prompts.
 
 ## 2026-12-04 (English push: run 4e rejected, run 5 English model chained; CPU speed comparison)
 

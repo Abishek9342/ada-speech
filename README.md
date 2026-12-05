@@ -16,7 +16,7 @@ transcribes **about 7 times faster than real time on 4 CPU threads**, with no GP
 ```bash
 pip install ada-speech
 ada-stt recording.wav                 # Tamil by default; downloads the model once (78 MB)
-ada-stt talk.mp3 --language en        # English also works
+ada-stt talk.mp3 --language en        # English: uses stock Whisper base automatically
 ```
 
 ```python
