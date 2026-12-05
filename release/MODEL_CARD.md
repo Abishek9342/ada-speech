@@ -131,8 +131,9 @@ added (validation clips stayed clean).
 - Numbers are written as Tamil words (இருபத்தி நான்கு, not 24), and there is no punctuation. FLEURS
   references write numbers as digits, so its "all" score is partly a style difference.
 - English: pass `language="en"` for English speech. It works on clear English (FLEURS CER 12.7) but is
-  weak on Indian-accented English (Svarah CER 43.5). For English audio, use stock Whisper for now; a
-  separate ADA English model is in training (adding Indian English to this model cost Tamil accuracy).
+  weak on Indian-accented English (Svarah CER 43.5). For English audio, use stock Whisper (adding Indian
+  English to this model cost Tamil accuracy, and a separately fine-tuned English model only tied stock
+  Whisper base).
   Mixed Tamil-English in one sentence is not yet tested.
 - Trained on read and prompted speech. Phone-line and noise robustness is tested on simulated audio
   only; real call recordings, overlapping speakers and strong dialects are not yet tested.

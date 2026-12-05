@@ -1,5 +1,19 @@
 # Handoff: ada-speech
 
+## 2026-12-05 (run 5 English result: NOT shipped)
+
+- Run 5 (stock base + CV India 57k + LibriSpeech 28.5k, 10k steps, best dev 5.24 @9k) trained 21:21-23:47;
+  evals did not finish until 11:10 on 12-05. The overnight gap is probably the laptop sleeping, not checked.
+  Results logs/run5_results.jsonl / .md.
+- Raw CER vs stock base: Svarah 12.11 vs 6.07, FLEURS en 7.22 vs 4.13, CV India 5.25 vs 6.41, Svarah phone
+  13.93 vs 8.52, noise 16.57 vs 11.11, phone+noise 17.30 vs 12.92. Error type: insertions (6.8 vs 1.9).
+- Cause: number style. en5 spells digits out ("seven six eight"), Svarah/FLEURS refs use digits. Re-scored on no-digit
+  clips (scratch script, saved transcripts): Svarah 5.41 vs 5.35 (tie), FLEURS 4.07 vs 3.56 (worse, p 0.01),
+  CV India better (-1.17), Svarah phone/noise ties, phone+noise better (-1.44).
+- Verdict: no ADA English model ships; docs say "use stock Whisper for English". 4d remains the Tamil release.
+- Open idea (owner to decide): route `--language en` in the ada-stt CLI to stock Whisper base automatically. Any
+  future English run needs digit labels + conversational Indian English data, not read CV prompts.
+
 ## 2026-12-04 (English push: run 4e rejected, run 5 English model chained; CPU speed comparison)
 
 - **CPU speed comparison DONE** (scripts/laptop/speed_compare.ps1, logs/speed_compare.jsonl; 4 threads, 200 kb

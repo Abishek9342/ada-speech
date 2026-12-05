@@ -72,8 +72,29 @@ improved a lot: Svarah CER 44.2 -> 19.6, Common Voice India test 30.8 -> 10.9, F
 significant in the paired test). But it stayed far from stock Whisper base (Svarah 5.9, FLEURS en 4.0), and
 Tamil got slightly worse: Common Voice +0.36 and IISc-MILE unseen +0.23 CER points (both significant), and
 Kathbath unseen +0.18 (borderline). At 74M parameters one model trades Tamil accuracy for English. 4d stays
-the release. English gets its own model instead (run 5: Indian English fine-tuned from stock Whisper base,
-config `configs/stt/whisper-base-en5-8gb.yaml`).
+the release.
+
+**Run 5: a separate English model, not shipped.** Stock Whisper base fine-tuned for 10,000 steps on the same
+Indian English (57,231 CV India clips) plus all 28,539 LibriSpeech train-clean-100 clips, with the same
+phone/noise augmentation (config `configs/stt/whisper-base-en5-8gb.yaml`; best validation CER 5.24 at 9k
+steps). Paired against stock base on the same clips, CER %:
+
+| Test list | Stock base | Run 5 | Clips without digits: base / run 5 |
+|---|---|---|---|
+| Svarah, Indian English (500) | **6.07** | 12.11 | 5.35 / 5.41 (equal) |
+| FLEURS en (300) | **4.13** | 7.22 | **3.56** / 4.07 (worse) |
+| Common Voice India test (500) | 6.41 | **5.25** | same (no digits) |
+| Svarah, phone line | **8.52** | 13.93 | 7.87 / 7.45 (equal) |
+| Svarah, 10 dB noise | **11.11** | 16.57 | 10.69 / 10.26 (equal) |
+| Svarah, phone + noise | **12.92** | 17.30 | 12.53 / **11.09** (better) |
+
+Most of the raw gap is number style, not hearing: the training text spells numbers out (LibriSpeech style,
+and digit clips were dropped), so run 5 writes "seven six eight" where Svarah and FLEURS write "768", and each
+digit becomes several inserted characters. On clips whose reference has no digits, run 5 ties stock base on
+Svarah, is better only on Common Voice India (its own domain) and on phone + noise, and is slightly worse on
+FLEURS. That is not enough to ship a second model: for English, stock Whisper base is as good. Beating it
+needs English data closer to real Indian conversation than read Common Voice prompts, and digits in the
+labels.
 
 ## 5. Evaluation protocol
 
@@ -155,7 +176,8 @@ the same run as the others, so they differ slightly from the idle-laptop table a
   dialects and real telephone recordings are not yet tested (phone and noise results are simulated).
 - Code-mixed Tamil-English in one sentence is not yet measured.
 - Indian-accented English is weak (Svarah CER 43.5); clear English works (FLEURS en 12.7). Mixing more
-  Indian English into this model (run 4e) cost Tamil accuracy, so a separate English model is in training.
+  Indian English into this model (run 4e) cost Tamil accuracy, and a separate fine-tuned English model
+  (run 5) only tied stock Whisper base. Use stock Whisper for English audio.
 - Numbers are written as Tamil words; there is no punctuation or capitalisation.
 - Common Voice Tamil is dominated by a few volunteer voices; per-speaker spread is reported to catch this.
 
